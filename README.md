@@ -12,7 +12,7 @@ Code lives here; **data, models and run outputs live on Google Drive** in `MyDri
 | Part | Years | Use |
 |---|---|---|
 | fit | all years before the validation year | training |
-| validation | 2023, 2024 | compare models; tune on 2023, confirm on 2024 |
+| validation | 2023, 2024 | compare and tune models on the mean RMSE of both years |
 | holdout | 2025 | sealed until 18 Dec; the code refuses it until `holdout_open: true` |
 | test | 2026 | submission |
 

@@ -114,17 +114,29 @@ def leaderboard(n: int = 15) -> pd.DataFrame:
     return rebuild_log()[cols].head(n).reset_index(drop=True)
 
 
-def promote_if_best(run_dir: Path) -> bool:
-    """Copy this run to runs/best/ if it has the lowest rmse_val_mean so far."""
+def promote_if_best(run_dir: Path, tolerance: float = 0.005) -> bool:
+    """Copy this run to runs/best/ only if it lowers rmse_val_mean AND neither validation year
+    is worse than the current best by more than `tolerance` Mg/ha."""
     run_dir = Path(run_dir)
-    mine = json.loads((run_dir / "metrics.json").read_text()).get("rmse_val_mean")
+    mine = json.loads((run_dir / "metrics.json").read_text())
     best_file = P.best / "metrics.json"
-    current = json.loads(best_file.read_text()).get("rmse_val_mean") if best_file.exists() else None
-    if mine is None or (current is not None and mine >= current):
-        print(f"not promoted: {mine} vs best {current}")
+    best = json.loads(best_file.read_text()) if best_file.exists() else None
+    if mine.get("rmse_val_mean") is None:
+        print("not promoted: no rmse_val_mean")
         return False
+    if best is not None:
+        reasons = []
+        if mine["rmse_val_mean"] >= best["rmse_val_mean"]:
+            reasons.append(f"mean {mine['rmse_val_mean']} >= best {best['rmse_val_mean']}")
+        for k in ("rmse_2023", "rmse_2024"):
+            if k in mine and k in best and mine[k] > best[k] + tolerance:
+                reasons.append(f"{k} {mine[k]} worse than best {best[k]}")
+        if reasons:
+            print(f"not promoted (best is still {best['run_id']}): " + "; ".join(reasons))
+            return False
     if P.best.exists():
         shutil.rmtree(P.best)
     shutil.copytree(run_dir, P.best)
-    print(f"NEW BEST {run_dir.name}: rmse_val_mean {mine} (was {current}). Tell the team chat.")
+    was = best["run_id"] if best else None
+    print(f"NEW BEST {run_dir.name}: rmse_val_mean {mine['rmse_val_mean']} (was {was}). Tell the team chat.")
     return True
