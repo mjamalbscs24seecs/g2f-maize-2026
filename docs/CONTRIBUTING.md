@@ -2,7 +2,7 @@
 
 ## One-time setup (each member)
 ```bash
-git clone https://github.com/<saif-username>/g2f-maize-2026.git
+git clone https://github.com/mjamalbscs24seecs/g2f-maize-2026.git
 cd g2f-maize-2026
 pip install -e . nbstripout pre-commit
 nbstripout --install        # strips notebook outputs on every commit
