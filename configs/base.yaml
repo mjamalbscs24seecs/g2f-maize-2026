@@ -1,0 +1,16 @@
+# Shared constants. Changing this file changes everyone's results:
+# only through a PR approved by SAIF, plus a message in the team chat.
+seed: 42
+target: yield_mg_ha
+id_cols: [env, hybrid, year, site]
+cat_cols: [site, state, treatment, prev_crop]
+feature_version: v1
+
+split:
+  train_last_year: 2022      # fit on years <= this for the 2023 check
+  val_years: [2023, 2024]    # for val year Y we fit on all years < Y
+  holdout_year: 2025
+  test_year: 2026
+  holdout_open: false        # set to true only on 18 Dec (model freeze)
+
+metric: rmse

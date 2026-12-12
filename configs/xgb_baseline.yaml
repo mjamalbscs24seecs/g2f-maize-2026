@@ -1,0 +1,8 @@
+# Reproduces the data-prep notebook's XGBoost baseline (about 2.52 / 2.83 RMSE).
+model: xgb
+params:
+  n_estimators: 600
+  learning_rate: 0.05
+  max_depth: 7
+  subsample: 0.8
+  colsample_bytree: 0.5

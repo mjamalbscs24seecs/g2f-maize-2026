@@ -1,0 +1,29 @@
+# ---- data and big files live on Google Drive, never in git ----
+data/
+runs/
+processed/
+submissions/
+*.parquet
+*.feather
+*.zip
+*.vcf
+*.txt.gz
+*.pkl
+*.joblib
+*.ubj
+*.model
+*.h5
+*.pt
+*.csv
+!configs/*.csv
+# ---- python / jupyter ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,10 @@
+model: xgb
+params:
+  n_estimators: 800
+  learning_rate: 0.05
+  max_depth: 7
+  subsample: 0.8
+  colsample_bytree: 0.5
+optuna:
+  n_trials: 50
+  tune_year: 2023

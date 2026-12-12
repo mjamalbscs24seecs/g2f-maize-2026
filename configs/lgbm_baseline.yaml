@@ -1,0 +1,13 @@
+model: lgbm
+params:
+  n_estimators: 1500
+  learning_rate: 0.03
+  num_leaves: 127
+  min_child_samples: 40
+  subsample: 0.8
+  subsample_freq: 1
+  colsample_bytree: 0.5
+  reg_lambda: 1.0
+optuna:
+  n_trials: 50
+  tune_year: 2023            # tune on 2023 only, confirm on 2024

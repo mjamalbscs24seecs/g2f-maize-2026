@@ -1,0 +1,130 @@
+"""LightGBM and XGBoost behind one interface. Owner: Member A.
+
+    model = GbdtModel(cfg).fit(fit_df)
+    pred = model.predict(val_df)
+    pred_df = validate(cfg, df)            # both validation years, ready for log_run
+    best = tune(cfg, df, n_trials=50)      # Optuna on cfg.optuna.tune_year only
+"""
+from __future__ import annotations
+
+import shutil
+import subprocess
+import time
+
+import numpy as np
+import pandas as pd
+
+from ..data import feature_columns
+from ..evaluate import rmse
+from ..splits import validation_split
+
+
+def has_gpu() -> bool:
+    return shutil.which("nvidia-smi") is not None and subprocess.run(
+        ["nvidia-smi"], capture_output=True).returncode == 0
+
+
+class GbdtModel:
+    def __init__(self, cfg: dict, params: dict | None = None):
+        self.cfg = cfg
+        self.kind = cfg["model"]
+        if self.kind not in ("xgb", "lgbm"):
+            raise ValueError(f"GbdtModel handles model: xgb or lgbm, got {self.kind}")
+        self.params = {**cfg.get("params", {}), **(params or {})}
+        self.target = cfg["target"]
+
+    def _x(self, df: pd.DataFrame) -> pd.DataFrame:
+        x = df[self.num_cols + self.cat_cols].copy()
+        for c in self.cat_cols:
+            x[c] = pd.Categorical(x[c], categories=self.categories[c])
+        return x
+
+    def _build(self):
+        seed = self.cfg["seed"]
+        if self.kind == "xgb":
+            import xgboost as xgb
+            return xgb.XGBRegressor(tree_method="hist", device="cuda" if has_gpu() else "cpu",
+                                    enable_categorical=True, random_state=seed, **self.params)
+        import lightgbm as lgb
+        return lgb.LGBMRegressor(random_state=seed, verbose=-1, **self.params)
+
+    def fit(self, df: pd.DataFrame) -> "GbdtModel":
+        self.num_cols, self.cat_cols = feature_columns(df, self.cfg)
+        self.categories = {c: sorted(df[c].dropna().astype(str).unique()) for c in self.cat_cols}
+        df = df.dropna(subset=[self.target])
+        x = self._x(df.assign(**{c: df[c].astype(str) for c in self.cat_cols}))
+        self.model = self._build().fit(x, df[self.target])
+        return self
+
+    def predict(self, df: pd.DataFrame) -> np.ndarray:
+        x = self._x(df.assign(**{c: df[c].astype(str) for c in self.cat_cols}))
+        return self.model.predict(x)
+
+    def feature_importance(self) -> pd.Series:
+        return pd.Series(self.model.feature_importances_, index=self.num_cols + self.cat_cols).sort_values(
+            ascending=False)
+
+
+def validate(cfg: dict, df: pd.DataFrame, params: dict | None = None, years=None, verbose=True) -> pd.DataFrame:
+    """Fit on years < Y and predict Y for each validation year. Returns env, hybrid, year, target, pred."""
+    out = []
+    for year in years or cfg["split"]["val_years"]:
+        fit, val = validation_split(df, cfg, year)
+        t0 = time.time()
+        model = GbdtModel(cfg, params).fit(fit)
+        p = model.predict(val)
+        if verbose:
+            print(f"{cfg['model']} {year}: RMSE {rmse(val[cfg['target']], p):.4f}  ({time.time() - t0:.0f}s)")
+        out.append(val[["env", "hybrid", "year", cfg["target"]]].assign(pred=p))
+    return pd.concat(out, ignore_index=True)
+
+
+def search_space(trial, kind: str) -> dict:
+    if kind == "xgb":
+        return {
+            "n_estimators": trial.suggest_int("n_estimators", 300, 2000, step=100),
+            "learning_rate": trial.suggest_float("learning_rate", 0.01, 0.15, log=True),
+            "max_depth": trial.suggest_int("max_depth", 4, 10),
+            "min_child_weight": trial.suggest_float("min_child_weight", 1, 50, log=True),
+            "subsample": trial.suggest_float("subsample", 0.5, 1.0),
+            "colsample_bytree": trial.suggest_float("colsample_bytree", 0.2, 0.9),
+            "reg_lambda": trial.suggest_float("reg_lambda", 1e-3, 50, log=True),
+            "gamma": trial.suggest_float("gamma", 0, 5),
+        }
+    return {
+        "n_estimators": trial.suggest_int("n_estimators", 300, 3000, step=100),
+        "learning_rate": trial.suggest_float("learning_rate", 0.01, 0.15, log=True),
+        "num_leaves": trial.suggest_int("num_leaves", 15, 255, log=True),
+        "min_child_samples": trial.suggest_int("min_child_samples", 10, 300, log=True),
+        "subsample": trial.suggest_float("subsample", 0.5, 1.0),
+        "subsample_freq": 1,
+        "colsample_bytree": trial.suggest_float("colsample_bytree", 0.2, 0.9),
+        "reg_lambda": trial.suggest_float("reg_lambda", 1e-3, 50, log=True),
+        "reg_alpha": trial.suggest_float("reg_alpha", 1e-3, 10, log=True),
+    }
+
+
+def tune(cfg: dict, df: pd.DataFrame, n_trials: int | None = None, storage: str | None = None,
+         study_name: str | None = None):
+    """Optuna search scored ONLY on cfg.optuna.tune_year (2023). Confirm the result on 2024 with validate().
+
+    storage="sqlite:////content/drive/MyDrive/G2F_project/runs/optuna.db" lets a study resume after a
+    Colab disconnect or on another account.
+    """
+    import optuna
+
+    year = cfg.get("optuna", {}).get("tune_year", 2023)
+    n_trials = n_trials or cfg.get("optuna", {}).get("n_trials", 50)
+    fit, val = validation_split(df, cfg, year)
+
+    def objective(trial):
+        params = search_space(trial, cfg["model"])
+        p = GbdtModel(cfg, params).fit(fit).predict(val)
+        return rmse(val[cfg["target"]], p)
+
+    study = optuna.create_study(direction="minimize", study_name=study_name, storage=storage,
+                                load_if_exists=storage is not None,
+                                sampler=optuna.samplers.TPESampler(seed=cfg["seed"]))
+    study.optimize(objective, n_trials=n_trials, show_progress_bar=True)
+    print(f"best RMSE {year}: {study.best_value:.4f}")
+    return study

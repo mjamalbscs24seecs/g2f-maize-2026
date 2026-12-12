@@ -1,0 +1,6 @@
+# Copy to configs/final.yaml on 18 Dec (model freeze) with the winning settings from runs/best/config.yaml.
+model: lgbm
+params:
+  n_estimators: 1500
+  learning_rate: 0.03
+  num_leaves: 127
