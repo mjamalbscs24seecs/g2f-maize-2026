@@ -9,5 +9,5 @@ params:
   colsample_bytree: 0.5
   reg_lambda: 1.0
 optuna:
-  n_trials: 50
-  tune_year: 2023            # tune on 2023 only, confirm on 2024
+  n_trials: 30
+  tune_years: [2023, 2024]  # score = mean RMSE of both years (one year alone overfits)

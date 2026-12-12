@@ -74,7 +74,8 @@ def test_end_to_end(root):
     with pytest.raises(ValueError):
         new_run(c, desc="x", owner="saif")
 
-    study = tune(load_config("lgbm_baseline"), df, n_trials=2)
+    study = tune(load_config("lgbm_baseline", overrides={"params": {"n_estimators": 50}}), df, n_trials=2)
+    assert set(study.best_trial.user_attrs) == {"rmse_2023", "rmse_2024"}
     assert study.best_value > 0
 
     from g2f.submission import make_submission
@@ -84,3 +85,23 @@ def test_end_to_end(root):
     model = GbdtModel(open_cfg).fit(final_fit_rows(df, open_cfg))
     sub, path = make_submission(test, model.predict(test), "lgbm")
     assert path.exists() and list(sub.columns) == ["Env", "Hybrid", "Yield_Mg_ha"] and len(sub) == 9489
+
+
+def test_promote_requires_both_years(root):
+    import json as _json
+    from g2f.config import load_config
+    from g2f.results_log import P, promote_if_best
+
+    cfg = load_config("lgbm_baseline")
+
+    def fake_run(name, r23, r24):
+        d = P.runs / name
+        d.mkdir(parents=True)
+        (d / "metrics.json").write_text(_json.dumps(
+            {"run_id": name, "rmse_2023": r23, "rmse_2024": r24, "rmse_val_mean": round((r23 + r24) / 2, 4)}))
+        return d
+
+    assert promote_if_best(fake_run("20261212_lgbm_baseline_sa", 2.495, 2.819))
+    assert not promote_if_best(fake_run("20261212_lgbm_optuna_t50_sa", 2.414, 2.875))   # 2024 worse
+    assert promote_if_best(fake_run("20261213_lgbm_better_sa", 2.45, 2.80))
+    assert cfg["optuna"]["tune_years"] == [2023, 2024]
