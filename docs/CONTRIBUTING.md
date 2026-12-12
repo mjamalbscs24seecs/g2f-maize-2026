@@ -45,5 +45,5 @@ Only `g2f.submission` converts back to `Env, Hybrid, Yield_Mg_ha`.
 
 ## Experiments
 - Load data with `g2f.data.load_train(cfg)` and split with `g2f.splits` only.
-- Seed 42. Tune on 2023, confirm on 2024. 2025 opens once, on 18 Dec.
-- Every result goes through `new_run()` + `log_run()`; if it beats the best, `promote_if_best()` and tell the chat.
+- Seed 42. Tune on the mean RMSE of 2023 and 2024 (tuning on one year overfits it). 2025 opens once, on 18 Dec.
+- Every result goes through `new_run()` + `log_run()`; `promote_if_best()` only promotes a run that lowers the mean and is not worse on either year; tell the chat when it does.

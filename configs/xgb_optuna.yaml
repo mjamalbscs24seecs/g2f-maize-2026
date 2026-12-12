@@ -7,4 +7,4 @@ params:
   colsample_bytree: 0.5
 optuna:
   n_trials: 50
-  tune_year: 2023
+  tune_years: [2023, 2024]  # score = mean RMSE of both years (one year alone overfits)

@@ -3,7 +3,7 @@
     model = GbdtModel(cfg).fit(fit_df)
     pred = model.predict(val_df)
     pred_df = validate(cfg, df)            # both validation years, ready for log_run
-    best = tune(cfg, df, n_trials=50)      # Optuna on cfg.optuna.tune_year only
+    study = tune(cfg, df, n_trials=30)     # Optuna on mean RMSE of 2023 and 2024
 """
 from __future__ import annotations
 
@@ -106,25 +106,36 @@ def search_space(trial, kind: str) -> dict:
 
 def tune(cfg: dict, df: pd.DataFrame, n_trials: int | None = None, storage: str | None = None,
          study_name: str | None = None):
-    """Optuna search scored ONLY on cfg.optuna.tune_year (2023). Confirm the result on 2024 with validate().
+    """Optuna search scored on the MEAN RMSE over cfg.optuna.tune_years (default 2023 and 2024).
 
+    Tuning on one year only overfits that season (12 Dec: 2023 improved, 2024 got worse), so a
+    setting must work in both seasons. Per-year RMSEs are kept in each trial's user_attrs.
     storage="sqlite:////content/drive/MyDrive/G2F_project/runs/optuna.db" lets a study resume after a
     Colab disconnect or on another account.
     """
     import optuna
 
-    year = cfg.get("optuna", {}).get("tune_year", 2023)
-    n_trials = n_trials or cfg.get("optuna", {}).get("n_trials", 50)
-    fit, val = validation_split(df, cfg, year)
+    opt = cfg.get("optuna", {})
+    years = opt.get("tune_years") or ([opt["tune_year"]] if "tune_year" in opt else cfg["split"]["val_years"])
+    n_trials = n_trials or opt.get("n_trials", 30)
+    splits = {y: validation_split(df, cfg, y) for y in years}
 
     def objective(trial):
         params = search_space(trial, cfg["model"])
-        p = GbdtModel(cfg, params).fit(fit).predict(val)
-        return rmse(val[cfg["target"]], p)
+        scores = []
+        for y, (fit, val) in splits.items():
+            p = GbdtModel(cfg, params).fit(fit).predict(val)
+            score = rmse(val[cfg["target"]], p)
+            trial.set_user_attr(f"rmse_{y}", round(score, 4))
+            scores.append(score)
+            trial.report(float(np.mean(scores)), step=len(scores))
+        return float(np.mean(scores))
 
     study = optuna.create_study(direction="minimize", study_name=study_name, storage=storage,
                                 load_if_exists=storage is not None,
                                 sampler=optuna.samplers.TPESampler(seed=cfg["seed"]))
-    study.optimize(objective, n_trials=n_trials, show_progress_bar=True)
-    print(f"best RMSE {year}: {study.best_value:.4f}")
+    remaining = max(0, n_trials - len([t for t in study.trials if t.state.is_finished()]))
+    study.optimize(objective, n_trials=remaining, show_progress_bar=True)
+    best = study.best_trial
+    print(f"best mean RMSE over {years}: {best.value:.4f} | per year: {best.user_attrs}")
     return study
