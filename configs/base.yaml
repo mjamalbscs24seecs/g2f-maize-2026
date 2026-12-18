@@ -11,7 +11,7 @@ split:
   val_years: [2023, 2024]    # for val year Y we fit on all years < Y
   holdout_year: 2025
   test_year: 2026
-  holdout_open: false        # set to true only on 18 Dec (model freeze)
+  holdout_open: true         # opened 18 Dec (model freeze). Score 2025 once, in notebook 90 only.
 
 # Official competition metric (EvalAI challenge 2742): Pearson r inside each environment, averaged
 # over environments. Higher is better. RMSE is reported as a diagnostic only.
