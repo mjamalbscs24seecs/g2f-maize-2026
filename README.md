@@ -12,36 +12,38 @@ Code lives here; **data, models and run outputs live on Google Drive** in `MyDri
 | Part | Years | Use |
 |---|---|---|
 | fit | all years before the validation year | training |
-| validation | 2023, 2024 | compare and tune models on the mean RMSE of both years |
+| validation | 2023, 2024 | compare and tune models on the mean within-environment r of both years |
 | holdout | 2025 | sealed until 18 Dec; the code refuses it until `holdout_open: true` |
 | test | 2026 | submission |
 
-Metric: RMSE in Mg/ha per validation year plus their mean (`rmse_val_mean`), and mean within-site Pearson r.
+Metric (official, EvalAI challenge 2742): Pearson r between predicted and true yield **within each environment**, averaged over environments (`r_val_mean` = mean of 2023 and 2024; higher is better). RMSE is a diagnostic. Only 5 EvalAI submissions are allowed in total.
 
 ## Layout
 ```
 configs/      base.yaml (shared constants) + one yaml per model setting
 src/g2f/      paths, config, data, splits, evaluate, results_log, submission, features/, models/
-notebooks/    00 data prep · 10 features (B) · 20 gbdt (A) · 30 genomic (C) · 40 eval/blend (D) · 90 final (SAIF)
+notebooks/    00 data prep · 10 features · 20 gbdt · 30 genomic · 40 eval/blend · 90 final
 tests/        pytest smoke test on fake data
 scratch/<initials>/   personal sandbox, never imported
-docs/         CONTRIBUTING.md (rules), competition_rules.md, feature_changelog.md
+docs/         IMPLEMENTATION_PLAN.md, PROJECT_GUIDE.md, CONTRIBUTING.md, handoff/, feature_changelog.md
 ```
 
-## Owners
-| Area | Owner |
-|---|---|
-| `paths.py`, `config.py`, `splits.py`, `configs/base.yaml`, notebooks 00 and 90 | SAIF |
-| `models/gbdt.py`, notebooks 20_* | Member A |
-| `features/`, notebooks 10_* | Member B |
-| `models/genomic.py`, notebooks 30_* | Member C |
-| `evaluate.py`, `results_log.py`, `submission.py`, notebooks 40_*, `reports/` | Member D |
+## Owners and stages
+Work passes from member to member; see `docs/IMPLEMENTATION_PLAN.md` (start there) and `docs/PROJECT_GUIDE.md`.
+
+| Stage | Member (initials) | Area |
+|---|---|---|
+| 1 and 6 | SAIF (`sa`), lead and submitter | `paths.py`, `config.py`, `splits.py`, `configs/base.yaml`, notebooks 00 and 90, final submission |
+| 2 | Member 2 (`ma`) | genetics: `models/genomic.py`, notebooks 30_* |
+| 3 | Member 3 (`mb`) | environment features and G×E: `features/`, notebooks 10_* |
+| 4 | Member 4 (`mc`) | `models/gbdt.py`, notebooks 20_* |
+| 5 | Member 5 (`md`) | `evaluate.py`, `results_log.py`, `submission.py`, notebooks 40_*, `configs/final.yaml` |
 
 ## Status
-| Model | RMSE 2023 | RMSE 2024 |
-|---|---|---|
-| Training mean | 3.28 | 3.28 |
-| Ridge | 2.98 | 3.16 |
-| XGBoost (untuned) | 2.52 | 2.83 |
+| Model | r 2023 | r 2024 | r mean | RMSE 2023 | RMSE 2024 |
+|---|---|---|---|---|---|
+| LightGBM baseline | 0.445 | 0.257 | 0.351 | 2.495 | 2.819 |
+| XGBoost baseline | 0.436 | 0.245 | 0.341 | 2.519 | 2.849 |
+| Ridge | | | | 2.98 | 3.16 |
 
 The live numbers are in `G2F_project/runs/results_log.csv`.
