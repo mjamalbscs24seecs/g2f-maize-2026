@@ -1,0 +1,15 @@
+# Final recipe, written 18 Dec (model freeze) from the best logged run: lgbm_baseline, mean within-env r 0.351
+# on 2023 + 2024. If the r-tuned LightGBM (notebook 20, MODEL = "lgbm") or the genetic-score run
+# (lgbm_geno_gv) beats 0.351 on BOTH years, copy its params / genetic_score block here before notebook 90.
+model: lgbm
+params:
+  n_estimators: 1500
+  learning_rate: 0.03
+  num_leaves: 127
+  min_child_samples: 40
+  subsample: 0.8
+  subsample_freq: 1
+  colsample_bytree: 0.5
+  reg_lambda: 1.0
+genetic_score:
+  enabled: false     # set true (and copy alphas/oof_folds from lgbm_geno_gv.yaml) if that run wins
