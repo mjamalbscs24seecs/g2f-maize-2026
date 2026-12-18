@@ -3,7 +3,7 @@
     model = GbdtModel(cfg).fit(fit_df)
     pred = model.predict(val_df)
     pred_df = validate(cfg, df)            # both validation years, ready for log_run
-    study = tune(cfg, df, n_trials=30)     # Optuna on mean RMSE of 2023 and 2024
+    study = tune(cfg, df, n_trials=30)     # Optuna maximising mean within-env r of 2023 and 2024
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 
 from ..data import feature_columns
-from ..evaluate import rmse
+from ..evaluate import rmse, within_env_r
 from ..splits import validation_split
 
 
@@ -106,12 +106,12 @@ def search_space(trial, kind: str) -> dict:
 
 def tune(cfg: dict, df: pd.DataFrame, n_trials: int | None = None, storage: str | None = None,
          study_name: str | None = None):
-    """Optuna search scored on the MEAN RMSE over cfg.optuna.tune_years (default 2023 and 2024).
+    """Optuna search that MAXIMISES the mean within-environment Pearson r over cfg.optuna.tune_years
+    (default 2023 and 2024). That is the official competition metric. RMSE per year is stored in each
+    trial's user_attrs as a diagnostic.
 
-    Tuning on one year only overfits that season (12 Dec: 2023 improved, 2024 got worse), so a
-    setting must work in both seasons. Per-year RMSEs are kept in each trial's user_attrs.
-    storage="sqlite:////content/drive/MyDrive/G2F_project/runs/optuna.db" lets a study resume after a
-    Colab disconnect or on another account.
+    Tuning on one year only overfits that season (12 Dec: 2023 improved, 2024 got worse), so a setting
+    must work in both seasons. storage="sqlite:///.../runs/optuna.db" lets a study resume after a disconnect.
     """
     import optuna
 
@@ -119,23 +119,24 @@ def tune(cfg: dict, df: pd.DataFrame, n_trials: int | None = None, storage: str 
     years = opt.get("tune_years") or ([opt["tune_year"]] if "tune_year" in opt else cfg["split"]["val_years"])
     n_trials = n_trials or opt.get("n_trials", 30)
     splits = {y: validation_split(df, cfg, y) for y in years}
+    target = cfg["target"]
 
     def objective(trial):
         params = search_space(trial, cfg["model"])
-        scores = []
+        rs = []
         for y, (fit, val) in splits.items():
             p = GbdtModel(cfg, params).fit(fit).predict(val)
-            score = rmse(val[cfg["target"]], p)
-            trial.set_user_attr(f"rmse_{y}", round(score, 4))
-            scores.append(score)
-            trial.report(float(np.mean(scores)), step=len(scores))
-        return float(np.mean(scores))
+            r = within_env_r(val[["env", target]].assign(pred=p), target)
+            trial.set_user_attr(f"r_{y}", round(r, 4))
+            trial.set_user_attr(f"rmse_{y}", round(rmse(val[target], p), 4))
+            rs.append(r)
+        return float(np.mean(rs))
 
-    study = optuna.create_study(direction="minimize", study_name=study_name, storage=storage,
+    study = optuna.create_study(direction="maximize", study_name=study_name, storage=storage,
                                 load_if_exists=storage is not None,
                                 sampler=optuna.samplers.TPESampler(seed=cfg["seed"]))
     remaining = max(0, n_trials - len([t for t in study.trials if t.state.is_finished()]))
     study.optimize(objective, n_trials=remaining, show_progress_bar=True)
     best = study.best_trial
-    print(f"best mean RMSE over {years}: {best.value:.4f} | per year: {best.user_attrs}")
+    print(f"best mean within-env r over {years}: {best.value:.4f} | {best.user_attrs}")
     return study

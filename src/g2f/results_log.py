@@ -5,7 +5,8 @@
     log_run(run_dir, cfg, pred_df, notes="lgbm optuna 50 trials")
 
 Each run writes its own metrics.json, so five people never overwrite one file at the same time.
-results_log.csv is regenerated from runs/*/metrics.json every time someone logs a run.
+results_log.csv is regenerated from runs/*/metrics.json every time someone logs a run, sorted by
+r_val_mean (mean within-environment Pearson r of 2023 and 2024, the competition metric; higher is better).
 """
 from __future__ import annotations
 
@@ -24,8 +25,18 @@ from .paths import P
 
 OWNERS = {"sa", "ma", "mb", "mc", "md"}
 LOG_COLUMNS = ["run_id", "date", "owner", "model", "config_name", "feature_version", "git_commit",
-               "rmse_2023", "rmse_2024", "rmse_val_mean", "r_within_site_2023", "r_within_site_2024",
-               "rmse_2025", "r_within_site_2025", "notes"]
+               "r_val_mean", "r_within_site_2023", "r_within_site_2024",
+               "rmse_val_mean", "rmse_2023", "rmse_2024",
+               "r_within_site_2025", "rmse_2025", "notes"]
+
+
+def _r_mean(m: dict):
+    """Mean within-environment r over 2023 and 2024 (also works for runs logged before r_val_mean existed)."""
+    if m.get("r_val_mean") is not None:
+        return m["r_val_mean"]
+    vals = [m.get(f"r_within_site_{y}") for y in (2023, 2024)]
+    vals = [v for v in vals if v is not None]
+    return round(sum(vals) / len(vals), 4) if vals else None
 
 
 def _git_commit() -> str:
@@ -93,7 +104,9 @@ def rebuild_log() -> pd.DataFrame:
         if f.parent.name == "best":
             continue
         try:
-            rows.append(json.loads(f.read_text()))
+            m = json.loads(f.read_text())
+            m["r_val_mean"] = _r_mean(m)
+            rows.append(m)
         except json.JSONDecodeError:
             print(f"skipping unreadable {f}")
     log = pd.DataFrame(rows)
@@ -102,35 +115,37 @@ def rebuild_log() -> pd.DataFrame:
             log[c] = pd.NA
     log = log[LOG_COLUMNS + [c for c in log.columns if c not in LOG_COLUMNS]]
     if len(log):
-        log = log.sort_values("rmse_val_mean", na_position="last")
+        log = log.sort_values("r_val_mean", ascending=False, na_position="last")   # higher r is better
     P.runs.mkdir(parents=True, exist_ok=True)
     log.to_csv(P.results_log, index=False)
     return log
 
 
 def leaderboard(n: int = 15) -> pd.DataFrame:
-    cols = ["run_id", "owner", "model", "feature_version", "rmse_2023", "rmse_2024", "rmse_val_mean",
-            "r_within_site_2023", "r_within_site_2024", "notes"]
+    cols = ["run_id", "owner", "model", "feature_version", "r_val_mean", "r_within_site_2023",
+            "r_within_site_2024", "rmse_2023", "rmse_2024", "notes"]
     return rebuild_log()[cols].head(n).reset_index(drop=True)
 
 
 def promote_if_best(run_dir: Path, tolerance: float = 0.005) -> bool:
-    """Copy this run to runs/best/ only if it lowers rmse_val_mean AND neither validation year
-    is worse than the current best by more than `tolerance` Mg/ha."""
+    """Copy this run to runs/best/ only if it RAISES the mean within-environment r of 2023 and 2024
+    (the competition metric) AND neither year's r is lower than the current best by more than `tolerance`."""
     run_dir = Path(run_dir)
     mine = json.loads((run_dir / "metrics.json").read_text())
     best_file = P.best / "metrics.json"
     best = json.loads(best_file.read_text()) if best_file.exists() else None
-    if mine.get("rmse_val_mean") is None:
-        print("not promoted: no rmse_val_mean")
+    my_r = _r_mean(mine)
+    if my_r is None:
+        print("not promoted: no within-environment r for 2023/2024")
         return False
     if best is not None:
+        best_r = _r_mean(best)
         reasons = []
-        if mine["rmse_val_mean"] >= best["rmse_val_mean"]:
-            reasons.append(f"mean {mine['rmse_val_mean']} >= best {best['rmse_val_mean']}")
-        for k in ("rmse_2023", "rmse_2024"):
-            if k in mine and k in best and mine[k] > best[k] + tolerance:
-                reasons.append(f"{k} {mine[k]} worse than best {best[k]}")
+        if best_r is not None and my_r <= best_r:
+            reasons.append(f"mean r {my_r} <= best {best_r}")
+        for k in ("r_within_site_2023", "r_within_site_2024"):
+            if k in mine and k in best and mine[k] < best[k] - tolerance:
+                reasons.append(f"{k} {mine[k]} lower than best {best[k]}")
         if reasons:
             print(f"not promoted (best is still {best['run_id']}): " + "; ".join(reasons))
             return False
@@ -138,5 +153,5 @@ def promote_if_best(run_dir: Path, tolerance: float = 0.005) -> bool:
         shutil.rmtree(P.best)
     shutil.copytree(run_dir, P.best)
     was = best["run_id"] if best else None
-    print(f"NEW BEST {run_dir.name}: rmse_val_mean {mine['rmse_val_mean']} (was {was}). Tell the team chat.")
+    print(f"NEW BEST {run_dir.name}: mean within-env r {my_r} (was {was}). Tell the team chat.")
     return True
