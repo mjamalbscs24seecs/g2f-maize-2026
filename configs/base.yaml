@@ -13,4 +13,6 @@ split:
   test_year: 2026
   holdout_open: false        # set to true only on 18 Dec (model freeze)
 
-metric: rmse
+# Official competition metric (EvalAI challenge 2742): Pearson r inside each environment, averaged
+# over environments. Higher is better. RMSE is reported as a diagnostic only.
+metric: r_within_site

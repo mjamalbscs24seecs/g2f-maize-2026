@@ -21,7 +21,7 @@ git push -u origin <branch>                   # then open a PR on GitHub
 ```
 - Lanes: `setup`, `feat`, `model`, `eval`, `fix`, `docs`. Initials: `sa`, `ma`, `mb`, `mc`, `md`.
 - A branch lives at most one day. PRs stay under about 300 changed lines of code.
-- PR description: what changed; run folder + RMSE 2023/2024 for model changes; anything others must rerun.
+- PR description: what changed; run folder + within-environment r 2023/2024 for model changes; anything others must rerun.
 - One approval to merge. SAIF reviews shared files; A↔B and C↔D review each other. Use *Squash and merge*, delete the branch.
 - Shared files (`configs/base.yaml`, `paths.py`, `splits.py`, `evaluate.py`, `config.py`) need SAIF's approval and a team-chat message.
 - Never commit data, models, tokens, notebook outputs or files over 5 MB.
@@ -45,5 +45,6 @@ Only `g2f.submission` converts back to `Env, Hybrid, Yield_Mg_ha`.
 
 ## Experiments
 - Load data with `g2f.data.load_train(cfg)` and split with `g2f.splits` only.
-- Seed 42. Tune on the mean RMSE of 2023 and 2024 (tuning on one year overfits it). 2025 opens once, on 18 Dec.
-- Every result goes through `new_run()` + `log_run()`; `promote_if_best()` only promotes a run that lowers the mean and is not worse on either year; tell the chat when it does.
+- The competition metric is the mean within-environment Pearson r (higher is better); RMSE is a diagnostic.
+- Seed 42. Tune on the mean r of 2023 and 2024 (tuning on one year overfits it). 2025 opens once, in Stage 5.
+- Every result goes through `new_run()` + `log_run()`; `promote_if_best()` only promotes a run that raises the mean r and does not lower either year's r; tell the chat when it does.

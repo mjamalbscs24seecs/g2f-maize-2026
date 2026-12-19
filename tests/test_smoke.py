@@ -63,19 +63,20 @@ def test_end_to_end(root):
         run = new_run(c, desc="smoke test", owner="sa")
         assert run.name.endswith(f"_{model}_smoke_test_sa")
         m = log_run(run, c, validate(c, df, verbose=False), notes="smoke")
-        assert m["rmse_2023"] < 2 and m["rmse_2024"] < 2 and "rmse_val_mean" in m
+        assert m["rmse_2023"] < 2 and m["rmse_2024"] < 2 and "rmse_val_mean" in m and "r_val_mean" in m
         assert (run / "pred_val.parquet").exists() and (run / "config.yaml").exists()
     run2 = new_run(c, desc="smoke test", owner="sa")
     assert run2.name.endswith("_v2")
     assert promote_if_best(run) in (True, False)
     lb = leaderboard()
-    assert len(lb) == 2 and lb.rmse_val_mean.is_monotonic_increasing
+    assert len(lb) == 2 and lb.r_val_mean.is_monotonic_decreasing
     assert json.loads((root / "runs" / "best" / "metrics.json").read_text())["run_id"]
     with pytest.raises(ValueError):
         new_run(c, desc="x", owner="saif")
 
     study = tune(load_config("lgbm_baseline", overrides={"params": {"n_estimators": 50}}), df, n_trials=2)
-    assert set(study.best_trial.user_attrs) == {"rmse_2023", "rmse_2024"}
+    assert set(study.best_trial.user_attrs) == {"r_2023", "r_2024", "rmse_2023", "rmse_2024"}
+    assert study.direction.name == "MAXIMIZE"
     assert study.best_value > 0
 
     from g2f.submission import make_submission
@@ -94,14 +95,18 @@ def test_promote_requires_both_years(root):
 
     cfg = load_config("lgbm_baseline")
 
-    def fake_run(name, r23, r24):
+    def fake_run(name, r23, r24, with_mean=True):
         d = P.runs / name
         d.mkdir(parents=True)
-        (d / "metrics.json").write_text(_json.dumps(
-            {"run_id": name, "rmse_2023": r23, "rmse_2024": r24, "rmse_val_mean": round((r23 + r24) / 2, 4)}))
+        m = {"run_id": name, "r_within_site_2023": r23, "r_within_site_2024": r24}
+        if with_mean:
+            m["r_val_mean"] = round((r23 + r24) / 2, 4)
+        (d / "metrics.json").write_text(_json.dumps(m))
         return d
 
-    assert promote_if_best(fake_run("20261212_lgbm_baseline_sa", 2.495, 2.819))
-    assert not promote_if_best(fake_run("20261212_lgbm_optuna_t50_sa", 2.414, 2.875))   # 2024 worse
-    assert promote_if_best(fake_run("20261213_lgbm_better_sa", 2.45, 2.80))
-    assert cfg["optuna"]["tune_years"] == [2023, 2024]
+    # old-style metrics.json without r_val_mean still works
+    assert promote_if_best(fake_run("20261212_lgbm_baseline_sa", 0.445, 0.257, with_mean=False))
+    assert not promote_if_best(fake_run("20261212_lgbm_optuna_t50_sa", 0.443, 0.213))   # 2024 r lower
+    assert not promote_if_best(fake_run("20261213_lgbm_higher23_sa", 0.47, 0.25))        # 2024 r lower by >0.005
+    assert promote_if_best(fake_run("20261213_lgbm_better_sa", 0.46, 0.26))
+    assert cfg["metric"] == "r_within_site" and cfg["optuna"]["tune_years"] == [2023, 2024]

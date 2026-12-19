@@ -10,4 +10,4 @@ params:
   reg_lambda: 1.0
 optuna:
   n_trials: 30
-  tune_years: [2023, 2024]  # score = mean RMSE of both years (one year alone overfits)
+  tune_years: [2023, 2024]  # score = mean within-env r of both years (one year alone overfits)
