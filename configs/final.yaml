@@ -1,15 +1,18 @@
-# Final recipe, written 18 Dec (model freeze) from the best logged run: lgbm_baseline, mean within-env r 0.351
-# on 2023 + 2024. If the r-tuned LightGBM (notebook 20, MODEL = "lgbm") or the genetic-score run
-# (lgbm_geno_gv) beats 0.351 on BOTH years, copy its params / genetic_score block here before notebook 90.
+# Final recipe, updated 19 Dec from runs/best (20261219_lgbm_optuna_r_t16_sa): LightGBM + ridge genetic score,
+# Optuna-tuned on mean within-env r of 2023 + 2024 (15 trials). r_val_mean 0.3623 (2023 0.4423, 2024 0.2822),
+# up from lgbm_baseline 0.3507 and untuned lgbm_geno_gv 0.3540; higher on both years.
 model: lgbm
 params:
-  n_estimators: 1500
-  learning_rate: 0.03
-  num_leaves: 127
-  min_child_samples: 40
-  subsample: 0.8
+  n_estimators: 600
+  learning_rate: 0.03822726574649208
+  num_leaves: 16
+  min_child_samples: 220
+  subsample: 0.6293899908000085
   subsample_freq: 1
-  colsample_bytree: 0.5
-  reg_lambda: 1.0
+  colsample_bytree: 0.6637655990477873
+  reg_lambda: 0.029155533757373397
+  reg_alpha: 0.12030178871154672
 genetic_score:
-  enabled: false     # set true (and copy alphas/oof_folds from lgbm_geno_gv.yaml) if that run wins
+  enabled: true
+  alphas: [1, 10, 100, 300, 1000, 3000, 10000, 30000]   # ridge penalty, picked by leave-one-out CV
+  oof_folds: 5          # fit rows get an out-of-fold score from groups of whole years
