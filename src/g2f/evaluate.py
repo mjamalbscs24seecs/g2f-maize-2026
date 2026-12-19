@@ -1,4 +1,9 @@
-"""Shared metrics: RMSE (Mg/ha) and mean within-site Pearson r. Owner: Member D."""
+"""Shared metrics. Owner: Member 5.
+
+OFFICIAL competition metric (maizegxeprediction.org, EvalAI challenge 2742): Pearson r between predicted and
+observed yield computed separately in each environment, then averaged over environments. Higher is better.
+RMSE (Mg/ha) is a secondary diagnostic only.
+"""
 from __future__ import annotations
 
 import numpy as np
@@ -25,7 +30,10 @@ def score_predictions(pred_df: pd.DataFrame, target: str = "yield_mg_ha") -> dic
     for year, g in pred_df.groupby("year"):
         out[f"rmse_{year}"] = round(rmse(g[target], g["pred"]), 4)
         out[f"r_within_site_{year}"] = round(within_env_r(g, target), 4)
-    val_rmses = [v for k, v in out.items() if k.startswith("rmse_") and k[-4:] in ("2023", "2024")]
+    val_r = [out[f"r_within_site_{y}"] for y in (2023, 2024) if f"r_within_site_{y}" in out]
+    if val_r:
+        out["r_val_mean"] = round(float(np.mean(val_r)), 4)   # primary: the competition metric
+    val_rmses = [out[f"rmse_{y}"] for y in (2023, 2024) if f"rmse_{y}" in out]
     if val_rmses:
         out["rmse_val_mean"] = round(float(np.mean(val_rmses)), 4)
     return out
