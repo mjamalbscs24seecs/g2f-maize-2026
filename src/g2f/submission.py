@@ -10,6 +10,43 @@ import pandas as pd
 from .paths import P
 
 N_TEST_ROWS = 9489
+TEMPLATE_NAME = "1_Submission_Template_2026.csv"
+COLAB_DATA_DIR = Path("/content/data")      # where notebook 00 unzips the raw files
+
+
+def template_search_dirs() -> list[Path]:
+    return [P.raw, COLAB_DATA_DIR, P.root, P.root / "data"]
+
+
+def find_template(extract: bool = True) -> Path:
+    """Path of 1_Submission_Template_2026.csv. Looks in G2F_project/raw/, /content/data (notebook 00),
+    G2F_project/ and G2F_project/data/. If it is in none of them but sits inside a .zip in G2F_project/,
+    it is extracted to G2F_project/raw/ (on Drive, so later sessions find it). Raises if not found, so the
+    row-order check can never be skipped silently."""
+    for d in template_search_dirs():
+        if (d / TEMPLATE_NAME).exists():
+            return d / TEMPLATE_NAME
+    if extract and P.root.exists():
+        import zipfile
+        for zp in sorted(P.root.glob("*.zip")):
+            with zipfile.ZipFile(zp) as z:
+                hit = [m for m in z.namelist() if Path(m).name == TEMPLATE_NAME]
+                if hit:
+                    P.raw.mkdir(parents=True, exist_ok=True)
+                    dest = P.raw / TEMPLATE_NAME
+                    with z.open(hit[0]) as src, open(dest, "wb") as dst:
+                        dst.write(src.read())
+                    print(f"extracted {TEMPLATE_NAME} from {zp.name} to {dest}")
+                    return dest
+    raise FileNotFoundError(
+        f"{TEMPLATE_NAME} not found in {[str(d) for d in template_search_dirs()]} or in a .zip in {P.root}. "
+        "Run notebook 00 in this Colab session, or copy the template to G2F_project/raw/.")
+
+
+def load_template() -> pd.DataFrame:
+    path = find_template()
+    print("template:", path)
+    return pd.read_csv(path)
 
 
 def make_submission(test_df: pd.DataFrame, pred, model_name: str, template: pd.DataFrame | None = None,

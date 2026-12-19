@@ -1,0 +1,20 @@
+# LightGBM baseline + geno_gv, the ridge (rrBLUP-style) genetic score on all markers from
+# processed/genotype_markers.parquet. Fitted inside each split on training years only
+# (g2f.features.genetic). Needs notebook 00 to have saved genotype_markers.parquet.
+model: lgbm
+params:
+  n_estimators: 1500
+  learning_rate: 0.03
+  num_leaves: 127
+  min_child_samples: 40
+  subsample: 0.8
+  subsample_freq: 1
+  colsample_bytree: 0.5
+  reg_lambda: 1.0
+optuna:
+  n_trials: 30
+  tune_years: [2023, 2024]
+genetic_score:
+  enabled: true
+  alphas: [1, 10, 100, 300, 1000, 3000, 10000, 30000]   # ridge penalty, picked by leave-one-out CV
+  oof_folds: 5          # fit rows get an out-of-fold score from groups of whole years
