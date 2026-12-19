@@ -4,6 +4,10 @@
     pred = model.predict(val_df)
     pred_df = validate(cfg, df)            # both validation years, ready for log_run
     study = tune(cfg, df, n_trials=30)     # Optuna maximising mean within-env r of 2023 and 2024
+
+Configs with genetic_score.enabled: true (e.g. lgbm_geno_gv) get the geno_gv feature added inside
+every split by g2f.features.genetic.prepare_split. Outside validate/tune (holdout, final fit) call
+prepare_split yourself, as notebook 90 does.
 """
 from __future__ import annotations
 
@@ -16,6 +20,7 @@ import pandas as pd
 
 from ..data import feature_columns
 from ..evaluate import rmse, within_env_r
+from ..features.genetic import prepare_split
 from ..splits import validation_split
 
 
@@ -66,10 +71,11 @@ class GbdtModel:
 
 
 def validate(cfg: dict, df: pd.DataFrame, params: dict | None = None, years=None, verbose=True) -> pd.DataFrame:
-    """Fit on years < Y and predict Y for each validation year. Returns env, hybrid, year, target, pred."""
+    """Fit on years < Y and predict Y for each validation year. Returns env, hybrid, year, target, pred.
+    Per-split features (geno_gv when cfg has genetic_score.enabled) are built from the fit years only."""
     out = []
     for year in years or cfg["split"]["val_years"]:
-        fit, val = validation_split(df, cfg, year)
+        fit, val = prepare_split(cfg, *validation_split(df, cfg, year), verbose=verbose)
         t0 = time.time()
         model = GbdtModel(cfg, params).fit(fit)
         p = model.predict(val)
@@ -118,7 +124,7 @@ def tune(cfg: dict, df: pd.DataFrame, n_trials: int | None = None, storage: str 
     opt = cfg.get("optuna", {})
     years = opt.get("tune_years") or ([opt["tune_year"]] if "tune_year" in opt else cfg["split"]["val_years"])
     n_trials = n_trials or opt.get("n_trials", 30)
-    splits = {y: validation_split(df, cfg, y) for y in years}
+    splits = {y: prepare_split(cfg, *validation_split(df, cfg, y)) for y in years}   # geno_gv once per year
     target = cfg["target"]
 
     def objective(trial):
