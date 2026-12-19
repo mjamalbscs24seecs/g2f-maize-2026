@@ -1,17 +1,18 @@
-# Final recipe, updated 19 Dec from runs/best (20261219_lgbm_optuna_r_t16_sa): LightGBM + ridge genetic score,
-# Optuna-tuned on mean within-env r of 2023 + 2024 (15 trials). r_val_mean 0.3623 (2023 0.4423, 2024 0.2822),
-# up from lgbm_baseline 0.3507 and untuned lgbm_geno_gv 0.3540; higher on both years.
+# Final recipe, updated 19 Dec from runs/best (20261219_lgbm_optuna_r_t31_sa): LightGBM + ridge genetic score,
+# Optuna-tuned on mean within-env r of 2023 + 2024 (30 trials). r_val_mean 0.3690 (2023 0.4479, 2024 0.2900),
+# up from lgbm_baseline 0.3507, untuned lgbm_geno_gv 0.3540 and the 15-trial tune 0.3623; higher on both years.
+# 2025 holdout was scored once, with the 15-trial settings: r 0.4287. Not rescored for these settings.
 model: lgbm
 params:
-  n_estimators: 600
-  learning_rate: 0.03822726574649208
-  num_leaves: 16
-  min_child_samples: 220
-  subsample: 0.6293899908000085
+  n_estimators: 900
+  learning_rate: 0.02781230137250614
+  num_leaves: 45
+  min_child_samples: 128
+  subsample: 0.6788330439794685
   subsample_freq: 1
-  colsample_bytree: 0.6637655990477873
-  reg_lambda: 0.029155533757373397
-  reg_alpha: 0.12030178871154672
+  colsample_bytree: 0.8725905246016259
+  reg_lambda: 0.021317953544205237
+  reg_alpha: 0.017633072455559385
 genetic_score:
   enabled: true
   alphas: [1, 10, 100, 300, 1000, 3000, 10000, 30000]   # ridge penalty, picked by leave-one-out CV
