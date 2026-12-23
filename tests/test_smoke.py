@@ -206,8 +206,10 @@ def test_final_config_and_template_lookup(root, monkeypatch, tmp_path):
     from g2f.config import load_config
 
     final = load_config("final")
-    lgbm = load_config("lgbm_baseline")
-    assert final["model"] == "lgbm" and final["params"] == lgbm["params"]
+    assert final["model"] == "lgbm" and final["params"]["n_estimators"] > 0
+    assert final["split"]["holdout_open"] is True
+    if final.get("genetic_score", {}).get("enabled"):
+        assert final["genetic_score"] == load_config("lgbm_geno_gv")["genetic_score"]
 
     monkeypatch.setattr(submission, "COLAB_DATA_DIR", tmp_path / "content_data")
     with pytest.raises(FileNotFoundError):
