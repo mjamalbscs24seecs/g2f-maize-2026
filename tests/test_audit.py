@@ -59,11 +59,10 @@ def test_metric_skips_tiny_and_constant_environments():
     assert np.isnan(within_env_r(d[d.env != "OK"]))
 
 
-@pytest.mark.xfail(strict=True, reason="score_predictions does not report how many environments were scored")
 def test_score_reports_number_of_environments():
     from g2f.evaluate import score_predictions
     out = score_predictions(frame(A=([1, 2, 3], [1, 2, 3]), FLAT=([1, 2, 3], [5, 5, 5])).assign(year=2023))
-    assert any("env" in k and "2023" in k for k in out)
+    assert out["n_env_2023"] == 1                       # FLAT cannot be scored
 
 
 # ---------------------------------------------------------------- splits and leakage
