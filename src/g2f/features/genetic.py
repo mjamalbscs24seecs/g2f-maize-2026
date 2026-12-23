@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 
 from ..models.genomic import DEFAULT_ALPHAS, MarkerRidge, env_deviation, load_markers
+from .parents import add_parent_effects
 
 COLUMN = "geno_gv"
 
@@ -61,7 +62,10 @@ def add_genetic_score(cfg: dict, fit: pd.DataFrame, *others: pd.DataFrame, marke
 
 
 def prepare_split(cfg: dict, fit: pd.DataFrame, *others: pd.DataFrame, verbose: bool = True):
-    """Add every per-split feature the config asks for. A no-op for configs without genetic_score."""
+    """Add every per-split feature the config asks for. A no-op without genetic_score and parent_effects."""
+    frames = (fit, *others)
     if genetic_score_enabled(cfg):
-        return add_genetic_score(cfg, fit, *others, verbose=verbose)
-    return (fit, *others)
+        frames = add_genetic_score(cfg, *frames, verbose=verbose)
+    if cfg.get("parent_effects", {}).get("enabled", False):
+        frames = add_parent_effects(cfg, *frames)
+    return frames
