@@ -22,7 +22,7 @@ Metric (official, EvalAI challenge 2742): Pearson r between predicted and true y
 ```
 configs/      base.yaml (shared constants) + one yaml per model setting
 src/g2f/      paths, config, data, splits, evaluate, results_log, submission, features/, models/
-notebooks/    00 data prep · 10 features · 20 gbdt · 30 genomic · 40 eval/blend · 90 final
+notebooks/    00 data prep · 20 gbdt · 90 final
 tests/        pytest smoke test on fake data
 scratch/<initials>/   personal sandbox, never imported
 docs/         IMPLEMENTATION_PLAN.md, PROJECT_GUIDE.md, CONTRIBUTING.md, handoff/, feature_changelog.md

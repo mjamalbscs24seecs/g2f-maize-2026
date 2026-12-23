@@ -75,6 +75,8 @@ def check_submission(sub: pd.DataFrame, template: pd.DataFrame | None = None) ->
     if template is not None:
         assert sub[["Env", "Hybrid"]].reset_index(drop=True).equals(
             template[["Env", "Hybrid"]].reset_index(drop=True)), "row order differs from the template"
+    else:
+        print("WARNING: no template given, so the row order was NOT checked. Pass template=load_template().")
     m = sub["Yield_Mg_ha"].mean()
     if not 6 <= m <= 14:
         print(f"WARNING: mean prediction {m:.2f} Mg/ha is far from the training mean (about 9.75)")
