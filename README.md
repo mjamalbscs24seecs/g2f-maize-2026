@@ -65,6 +65,15 @@ The final settings are in [`configs/final.yaml`](configs/final.yaml), and the sh
 | Name | Role |
 |---|---|
 | [Muhammad Saif Jamal](https://github.com/mjamalbscs24seecs) | Team lead, final model and submission |
-| [Muhammad Ibrahim](https://github.com/mibrahim2027) and Sana Ur Rehman | Genetics and model tuning |
+| [Muhammad Ibrahim](https://github.com/mibrahim2027) and Sana Ur Rehman | Genetics, model tuning and testing |
 | Umer Tahir | Team member |
 | Haris | Team member |
+
+### Genetics, model tuning and testing
+
+Muhammad Ibrahim and Sana Ur Rehman worked on how the model uses DNA, how its settings are chosen, and whether its scores can be trusted.
+
+- **Genetics.** They compared several ways to give the model DNA information. Every version was trained on past seasons and scored on a season it had not seen.
+- **Model tuning.** They searched for better LightGBM and XGBoost settings, with 30 trials for each model. The search used 2021 and 2022, and the check used 2023 and 2024, so the settings were not judged on the seasons that chose them.
+- **Fair comparison.** They wrote a [comparison script](experiments/audit_eval.py) that scores each recipe season by season with the competition metric. It repeats runs with different random seeds and shows how much a result changes when the set of fields changes.
+- **Leakage checks.** They [tested](tests/test_audit.py) that yields from the predicted season cannot reach the model, and that the model shows no skill when the training yields are shuffled. They also corrected the checks on scores and submission files.
