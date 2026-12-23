@@ -1,6 +1,6 @@
 # G2F 2026 maize yield prediction
 
-Team code for the Genomes to Fields 2026 competition: predict `Yield_Mg_ha` for 9,489 (Env, Hybrid) pairs in 2026.
+Team code for the Genomes to Fields 2026 competition: predict `Yield_Mg_ha` for 8,230 (Env, Hybrid) pairs in 2026.
 Code lives here; **data, models and run outputs live on Google Drive** in `MyDrive/G2F_project/`.
 
 ## Quick start (Colab)

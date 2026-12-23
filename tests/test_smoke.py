@@ -21,7 +21,7 @@ def fake_frames(n_env_per_year=4, n_hyb=30, seed=0):
     df["Yield_Mg_ha"] = 9 + 2 * df.gPC1 + 0.3 * (df.wx0_29_tmean - 22) + rng.normal(0, 1, len(df))
     df["split"] = "train"
     test = df[df.Year == 2025].drop(columns=["Yield_Mg_ha", "split"]).copy()
-    test = pd.concat([test] * 80, ignore_index=True).head(9489)
+    test = pd.concat([test] * 80, ignore_index=True).head(8230)
     test["Env"] = test["Env"].str.replace("2025", "2026") + "_" + (test.index // 120).astype(str)
     test["Year"] = 2026
     test["row_idx"] = np.arange(len(test))
@@ -87,7 +87,7 @@ def test_end_to_end(root):
     test = load_test(open_cfg)
     model = GbdtModel(open_cfg).fit(final_fit_rows(df, open_cfg))
     sub, path = make_submission(test, model.predict(test), "lgbm")
-    assert path.exists() and list(sub.columns) == ["Env", "Hybrid", "Yield_Mg_ha"] and len(sub) == 9489
+    assert path.exists() and list(sub.columns) == ["Env", "Hybrid", "Yield_Mg_ha"] and len(sub) == 8230
 
 
 def test_promote_requires_both_years(root):
@@ -196,7 +196,7 @@ def test_genetic_score_end_to_end(geno_root):
     model = GbdtModel(cfg).fit(fit_all)
     assert "geno_gv" in model.num_cols
     sub, _ = make_submission(test_g, model.predict(test_g), "lgbm", save=False)
-    assert len(sub) == 9489
+    assert len(sub) == 8230
 
 
 def test_final_config_and_template_lookup(root, monkeypatch, tmp_path):

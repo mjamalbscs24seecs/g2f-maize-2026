@@ -9,7 +9,7 @@ import pandas as pd
 
 from .paths import P
 
-N_TEST_ROWS = 9489
+N_TEST_ROWS = 8230        # official template since 14 Dec 2026; the first version had 9,489 rows
 TEMPLATE_NAME = "1_Submission_Template_2026.csv"
 COLAB_DATA_DIR = Path("/content/data")      # where notebook 00 unzips the raw files
 
@@ -66,13 +66,15 @@ def make_submission(test_df: pd.DataFrame, pred, model_name: str, template: pd.D
 
 def check_submission(sub: pd.DataFrame, template: pd.DataFrame | None = None) -> None:
     assert list(sub.columns) == ["Env", "Hybrid", "Yield_Mg_ha"], f"columns are {list(sub.columns)}"
-    assert len(sub) == N_TEST_ROWS, f"{len(sub)} rows, expected {N_TEST_ROWS}"
+    refresh = "Get the current test files (14 Dec 2026 or later) and rerun notebook 00."
+    assert len(sub) == N_TEST_ROWS, f"{len(sub)} rows, expected {N_TEST_ROWS}. {refresh}"
     assert sub["Yield_Mg_ha"].notna().all(), "missing predictions"
     assert np.isfinite(sub["Yield_Mg_ha"]).all(), "non-finite predictions"
     assert (sub["Yield_Mg_ha"] >= 0).all(), "negative predictions"
     assert sub["Yield_Mg_ha"].max() < 30, "prediction above 30 Mg/ha, check units"
     assert not sub.duplicated(["Env", "Hybrid"]).any(), "duplicate (Env, Hybrid) rows"
     if template is not None:
+        assert len(template) == N_TEST_ROWS, f"template has {len(template)} rows, expected {N_TEST_ROWS}. {refresh}"
         assert sub[["Env", "Hybrid"]].reset_index(drop=True).equals(
             template[["Env", "Hybrid"]].reset_index(drop=True)), "row order differs from the template"
     else:
