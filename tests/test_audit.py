@@ -213,7 +213,6 @@ def test_promotion_tolerance_and_ties(root):  # noqa: F811
     assert not promote_if_best(_run("beyond", **_both(0.60, 0.29)))
 
 
-@pytest.mark.xfail(strict=True, reason="a run scored on one year only is compared with a two-year mean")
 def test_run_scored_on_one_year_is_not_promoted(root):  # noqa: F811
     from g2f.evaluate import score_predictions
     from g2f.results_log import promote_if_best
@@ -222,13 +221,21 @@ def test_run_scored_on_one_year_is_not_promoted(root):  # noqa: F811
     assert not promote_if_best(_run("one_year", **only_2023))
 
 
-@pytest.mark.xfail(strict=True, reason="NaN <= best is False, so a run without a valid score is promoted")
 def test_run_with_undefined_score_is_not_promoted(root):  # noqa: F811
     from g2f.evaluate import score_predictions
     from g2f.results_log import promote_if_best
     promote_if_best(_run("best", **_both(0.448, 0.290)))
     flat = pd.concat([frame(A=([1, 2, 3], [5, 5, 5])).assign(year=y) for y in (2023, 2024)])
     assert not promote_if_best(_run("constant_model", **score_predictions(flat)))
+
+
+@pytest.mark.parametrize("bad", [{"r_within_site_2023": 0.9, "r_val_mean": 0.9}, _both(float("nan"), float("nan"))])
+def test_a_best_run_without_both_scores_does_not_block_a_valid_run(root, bad):  # noqa: F811
+    from g2f.results_log import leaderboard, promote_if_best
+    _run("best", **bad)
+    _run("invalid", **bad)
+    assert promote_if_best(_run("valid", **_both(0.40, 0.30)))
+    assert leaderboard().run_id.tolist() == ["valid", "invalid"]
 
 
 # ---------------------------------------------------------------- submission
@@ -258,7 +265,6 @@ def test_submission_accepts_a_valid_file_and_rejects_bad_ones(sub):
         check_submission(sub.sample(frac=1, random_state=0), template=sub)
 
 
-@pytest.mark.xfail(strict=True, reason="without a template the row-order check is skipped and no warning is given")
 def test_missing_template_is_not_silent(sub, capsys):
     from g2f.submission import check_submission
     try:
@@ -279,7 +285,6 @@ def test_every_config_loads_and_names_a_supported_model():
             assert cfg["model"] in {"lgbm", "xgb"} and cfg["params"]
 
 
-@pytest.mark.xfail(strict=True, reason="README lists notebooks 10, 30 and 40, which do not exist")
 def test_notebooks_listed_in_readme_exist():
     line = next(x for x in (REPO / "README.md").read_text(encoding="utf-8").splitlines() if x.startswith("notebooks/"))
     have = {p.name[:2] for p in (REPO / "notebooks").glob("*.ipynb")}
