@@ -6,7 +6,7 @@ A plain-language guide for every team member: what we predict, what the data is,
 
 ## 1. The problem
 
-For every pair of (field trial, maize hybrid) in 2026 we predict the grain yield in **Mg/ha** (tonnes per hectare), for example 10.4. The competition gives a template of **9,489** pairs and we return it with a `Yield_Mg_ha` column filled in.
+For every pair of (field trial, maize hybrid) in 2026 we predict the grain yield in **Mg/ha** (tonnes per hectare), for example 10.4. The competition gives a template of **8,230** pairs and we return it with a `Yield_Mg_ha` column filled in.
 
 This is **regression** (predicting a number), not classification (predicting a label).
 
@@ -16,7 +16,7 @@ The winner has the **highest average within-environment Pearson r**: for each 20
 
 - Only the **ranking and spread of hybrids inside each field** matters. If we predicted every yield in a field 2 Mg/ha too high, the score would not change.
 - RMSE is not used for ranking. We still report it as a sanity check, because the file must contain realistic absolute yields (Mg/ha at 15.5% moisture).
-- Only **5 successful submissions** are allowed for the whole competition (15 Dec 2026 to 15 Jan 2027); the best one counts. Files must keep the template headers, have all 9,489 rows, no missing values, and be uploaded as **Public**.
+- Only **5 successful submissions** are allowed for the whole competition (15 Dec 2026 to 15 Jan 2027); the best one counts. Files must keep the template headers, have all 8,230 rows, no missing values, and be uploaded as **Public**.
 - Every team member had to register on the organisers' form by 14 Dec 2026.
 
 Sources: `COMPETITION_DATA_README.docx`, [maizegxeprediction.org/about](https://www.maizegxeprediction.org/about/), [EvalAI challenge 2742](https://eval.ai/web/challenges/challenge-page/2742/evaluation).
@@ -70,7 +70,7 @@ We test the way the competition tests us: train on past years, predict a year th
 | 2023 (validation) | 2014-2022 | 96,326 | 11,615 |
 | 2024 (validation) | 2014-2023 | 107,941 | 9,962 |
 | 2025 (holdout, sealed) | 2014-2024 | 117,903 | 10,694 |
-| 2026 (submission) | 2014-2025 | 128,597 | 9,489 (answers hidden) |
+| 2026 (submission) | 2014-2025 | 128,597 | 8,230 (answers hidden) |
 
 - **Validation (2023, 2024):** where we compare and tune models. Two years, because one season can be lucky. 2024 is the harder year.
 - **Holdout (2025):** locked in the code (`g2f.splits`) until 19 Dec, opened once for a final honest check.
@@ -165,7 +165,7 @@ All logic lives in the package; notebooks only call it. Everyone loads, splits a
 | `splits.py` | `validation_split`, `holdout_split` (locked), `final_fit_rows` (locked) |
 | `evaluate.py` | Within-environment r (competition metric) and RMSE |
 | `results_log.py` | `new_run`, `log_run`, `leaderboard` (sorted by `r_val_mean`), `promote_if_best` (needs higher mean r, neither year lower) |
-| `submission.py` | Writes and checks the 9,489-row CSV |
+| `submission.py` | Writes and checks the 8,230-row CSV |
 | `models/gbdt.py` | XGBoost / LightGBM (`GbdtModel`, `validate`, `tune` maximising mean within-environment r) |
 | `features/` | New feature modules (Stage 3) |
 

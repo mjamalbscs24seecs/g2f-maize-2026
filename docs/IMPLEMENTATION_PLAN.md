@@ -13,7 +13,7 @@ Sources: `COMPETITION_DATA_README.docx`, [maizegxeprediction.org/about](https://
 |---|---|
 | **Score = mean within-environment Pearson r.** r between our predictions and the true 2026 yields is computed inside each environment, then averaged over environments. Highest wins. | This is our main metric. Each environment's average yield does not matter at all; only how well we **rank hybrids inside each field**. RMSE is a diagnostic only. |
 | **Only 5 successful submissions in total**, for the whole competition. The best-scoring one counts. Rejected (badly formatted) files do not use up an attempt. | Plan each upload (Part 4). Only SAIF uploads. |
-| Submission = the template CSV, headers unchanged (`Env, Hybrid, Yield_Mg_ha`), all 9,489 rows, no missing values, absolute yield in Mg/ha at 15.5% moisture. Use **Upload file**, visibility **Public** (Private is grounds for disqualification). | `g2f.submission.make_submission` checks the format. |
+| Submission = the template CSV, headers unchanged (`Env, Hybrid, Yield_Mg_ha`), all 8,230 rows, no missing values, absolute yield in Mg/ha at 15.5% moisture. Use **Upload file**, visibility **Public** (Private is grounds for disqualification). | `g2f.submission.make_submission` checks the format. |
 | Submission window: 15 Dec 2026 to 15 Jan 2027 (US Central time). | Our course deadline stays 20 Dec; the remaining attempts can be used until 15 Jan. |
 | **Registration: every team member had to fill in the Step One form by 14 Dec**, and the team leader creates the EvalAI team with the same team name. Unregistered teams' submissions are not considered. | Stage 1 checks this first. |
 | Any model is allowed. Extra data is allowed only if it was public and free before 1 Feb 2026. | Do not pull in newer outside data. |
@@ -58,7 +58,7 @@ PROJECT
 
 DATA (already prepared, in G2F_project/processed/)
 - train_features.parquet: 128,597 rows, one per (env, hybrid), years 2014-2025, 315 numeric + 4 categorical features, target yield_mg_ha.
-- test_2026_features.parquet: 9,489 rows in submission-template order (row_idx).
+- test_2026_features.parquet: 8,230 rows in submission-template order (row_idx).
 - genotype_markers.parquet (2,425 markers per hybrid), genotype_pcs.parquet (50 PCs).
 - g2f.data.load_train(cfg) renames columns to team style: env, hybrid, year, site, yield_mg_ha, geno_pc_01..50, soil_ph, wx0_29_tmean, ec_...
 
@@ -193,7 +193,7 @@ My stage is Stage 4 (Member 4, initials mc): final tuning. Using main and the fi
 2. Open the holdout: set `holdout_open: true` in `configs/base.yaml` (PR, tell SAIF). Score at most 5 candidates plus the blend on 2025 (fit on 2014-2024) with `g2f.splits.holdout_split`. This is done **once**.
 3. Pick the final recipe (highest r_val_mean that also holds up on 2025 r) and write `configs/final.yaml` (model list, params, blend weights, feature version).
 4. Extend `notebooks/90_final_train_predict.ipynb` to train every model in `final.yaml` on 2014-2025 and blend them.
-5. Dry run: produce the 2026 CSV with `g2f.submission.make_submission` (checks 9,489 rows, template order, unchanged headers, no missing or negative values). Write the rules from the "Competition facts" table into `docs/competition_rules.md`.
+5. Dry run: produce the 2026 CSV with `g2f.submission.make_submission` (checks 8,230 rows, template order, unchanged headers, no missing or negative values). Write the rules from the "Competition facts" table into `docs/competition_rules.md`.
 6. Hand-off `docs/handoff/5_md.md` with the final recipe, 2025 scores, and the dry-run CSV path.
 
 **Task prompt:**
@@ -224,7 +224,7 @@ My stage is Stage 6 (Member 1, SAIF): final submission. Help me run notebooks/90
 | 3 | Stage 6 (20 Dec) | Final recipe | The course deliverable |
 | 4-5 | Until 15 Jan 2027 | Only clear improvements | The best of all attempts counts |
 
-Only SAIF uploads. Before every upload, run `g2f.submission.check_submission` and keep the CSV in `G2F_project/submissions/` with its run ID in the name. Do not pick models by leaderboard score alone; 27 environments is a small sample, so validation r on 2023+2024 still decides.
+Only SAIF uploads. Before every upload, run `g2f.submission.check_submission` and keep the CSV in `G2F_project/submissions/` with its run ID in the name. Do not pick models by leaderboard score alone; 23 environments is a small sample, so validation r on 2023+2024 still decides.
 
 ## Part 5. Fallbacks
 

@@ -241,7 +241,7 @@ def test_a_best_run_without_both_scores_does_not_block_a_valid_run(root, bad):  
 
 @pytest.fixture()
 def sub():
-    n = 9489
+    n = 8230
     return pd.DataFrame({"Env": [f"E{i // 400}_2026" for i in range(n)], "Hybrid": [f"P{i}/T" for i in range(n)],
                          "Yield_Mg_ha": np.linspace(6, 13, n)})
 
@@ -262,6 +262,17 @@ def test_submission_accepts_a_valid_file_and_rejects_bad_ones(sub):
             check_submission(b)
     with pytest.raises(AssertionError, match="row order"):
         check_submission(sub.sample(frac=1, random_state=0), template=sub)
+
+
+def test_files_from_before_the_template_change_are_rejected(sub):
+    """The organisers cut the 2026 template from 9,489 to 8,230 rows on 14 Dec 2026."""
+    from g2f.submission import check_submission
+    extra = pd.DataFrame({"Env": "COH1_2026", "Hybrid": [f"Q{i}/T" for i in range(1259)], "Yield_Mg_ha": 9.0})
+    old = pd.concat([sub, extra], ignore_index=True)
+    with pytest.raises(AssertionError, match="9489 rows, expected 8230"):
+        check_submission(old, template=old)
+    with pytest.raises(AssertionError, match="template has 9489 rows"):
+        check_submission(sub, template=old)
 
 
 def test_missing_template_is_not_silent(sub, capsys):
