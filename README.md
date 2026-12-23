@@ -1,49 +1,61 @@
-# G2F 2026 maize yield prediction
+<img src="docs/assets/banner.svg" width="100%" alt="Which corn wins in a field it has never seen? Genomes to Fields 2026: maize yield prediction. Three corn plants of different heights.">
 
-Team code for the Genomes to Fields 2026 competition: predict `Yield_Mg_ha` for 8,230 (Env, Hybrid) pairs in 2026.
-Code lives here; **data, models and run outputs live on Google Drive** in `MyDrive/G2F_project/`.
+# Maize yield prediction, Genomes to Fields 2026
 
-## Quick start (Colab)
-1. Add your GitHub token to Colab Secrets as `GH_TOKEN` (key icon, left sidebar). See `docs/CONTRIBUTING.md`.
-2. Open a notebook from `notebooks/` in Colab (File → Open notebook → GitHub tab), set `OWNER` and `BRANCH` in the first cell, then *Run all*.
-3. Every run lands in `G2F_project/runs/<YYYYMMDD>_<model>_<desc>_<owner>/` and in `runs/results_log.csv`.
+We predict how well corn hybrids will yield in a season the model has never seen, from their DNA and the conditions in the field. This is our team's entry to the [Genomes to Fields 2026 prediction competition](https://www.maizegxeprediction.org/about/).
 
-## Splits and metric (same for everyone)
-| Part | Years | Use |
-|---|---|---|
-| fit | all years before the validation year | training |
-| validation | 2023, 2024 | compare and tune models on the mean within-environment r of both years |
-| holdout | 2025 | sealed until 18 Dec; the code refuses it until `holdout_open: true` |
-| test | 2026 | submission |
+**Our final model reaches r = 0.369 inside fields**, averaged over the 2023 and 2024 seasons. Our first LightGBM model reached 0.351.
 
-Metric (official, EvalAI challenge 2742): Pearson r between predicted and true yield **within each environment**, averaged over environments (`r_val_mean` = mean of 2023 and 2024; higher is better). RMSE is a diagnostic. Only 5 EvalAI submissions are allowed in total.
+Here r is the correlation between predicted and real yield, calculated inside each field and then averaged over fields. An r of 1 is a perfect match and 0 is no better than chance.
 
-## Layout
-```
-configs/      base.yaml (shared constants) + one yaml per model setting
-src/g2f/      paths, config, data, splits, evaluate, results_log, submission, features/, models/
-notebooks/    00 data prep · 20 gbdt · 90 final
-tests/        pytest smoke test on fake data
-scratch/<initials>/   personal sandbox, never imported
-docs/         IMPLEMENTATION_PLAN.md, PROJECT_GUIDE.md, CONTRIBUTING.md, handoff/, feature_changelog.md
-```
+## The problem
 
-## Owners and stages
-Work passes from member to member; see `docs/IMPLEMENTATION_PLAN.md` (start there) and `docs/PROJECT_GUIDE.md`.
+The same hybrid can come first in one field and last in another, because genes and growing conditions act together. The competition asks for the yield of 8,230 hybrid and field combinations in 2026. It scores how well we order the hybrids **inside each field**, so knowing which fields are good earns nothing.
 
-| Stage | Member (initials) | Area |
-|---|---|---|
-| 1 and 6 | SAIF (`sa`), lead and submitter | `paths.py`, `config.py`, `splits.py`, `configs/base.yaml`, notebooks 00 and 90, final submission |
-| 2 | Member 2 (`ma`) | genetics: `models/genomic.py`, notebooks 30_* |
-| 3 | Member 3 (`mb`) | environment features and G×E: `features/`, notebooks 10_* |
-| 4 | Member 4 (`mc`) | `models/gbdt.py`, notebooks 20_* |
-| 5 | Member 5 (`md`) | `evaluate.py`, `results_log.py`, `submission.py`, notebooks 40_*, `configs/final.yaml` |
+We train on 128,597 rows of Genomes to Fields data from 2014 to 2025. Each row is one hybrid in one field trial.
 
-## Status
-| Model | r 2023 | r 2024 | r mean | RMSE 2023 | RMSE 2024 |
-|---|---|---|---|---|---|
-| LightGBM baseline | 0.445 | 0.257 | 0.351 | 2.495 | 2.819 |
-| XGBoost baseline | 0.436 | 0.245 | 0.341 | 2.519 | 2.849 |
-| Ridge | | | | 2.98 | 3.16 |
+## How it works
 
-The live numbers are in `G2F_project/runs/results_log.csv`.
+<img src="docs/assets/pipeline.svg" width="100%" alt="DNA markers go into a ridge regression that gives one genetic score. The score, 50 PCA columns made from the markers, and the field conditions go into LightGBM, which gives a ranking inside each field.">
+
+1. **Genetic score.** Ridge regression reads all 2,425 DNA markers and gives each hybrid one number: how far above or below the field average it should yield. Training rows get their score from a model that did not see their year.
+2. **Yield model.** LightGBM combines that score with weather, soil, location and 50 PCA columns that summarise the markers.
+3. **Tuning.** We ran 30 Optuna trials and kept the settings with the best mean r over 2023 and 2024.
+
+## Results
+
+| Model | r 2023 | r 2024 | Mean r |
+|---|---:|---:|---:|
+| XGBoost baseline | 0.436 | 0.245 | 0.341 |
+| LightGBM baseline | 0.445 | 0.257 | 0.351 |
+| **LightGBM + genetic score, tuned** | **0.448** | **0.290** | **0.369** |
+
+We scored the 2025 holdout once and got r = 0.429. That run used an earlier 15-trial version of the settings. The final settings were not scored on 2025.
+
+## How we tested it
+
+<img src="docs/assets/validation.svg" width="100%" alt="Validation 1 trains on 2014 to 2022 and scores 2023. Validation 2 trains on 2014 to 2023 and scores 2024. The holdout trains on 2014 to 2024 and scores 2025 once. The submission trains on 2014 to 2025 and predicts 2026.">
+
+Each test trains on past years and predicts a later one, as the competition does. A random split would put the same trials and weather in both training and test data, and the scores would look too good.
+
+## Run it
+
+The notebooks run in Google Colab. The data, models and run outputs are not in this repository. Get the competition files from the [organisers](https://www.maizegxeprediction.org/about/).
+
+| Step | Notebook |
+|---|---|
+| 1. Build the training table | [`00_data_prep.ipynb`](notebooks/00_data_prep.ipynb) |
+| 2. Train and tune the models | [`20_gbdt_baseline_tuning.ipynb`](notebooks/20_gbdt_baseline_tuning.ipynb) |
+| 3. Train the final model and predict 2026 | [`90_final_train_predict.ipynb`](notebooks/90_final_train_predict.ipynb) |
+
+The final settings are in [`configs/final.yaml`](configs/final.yaml), and the shared code is in [`src/g2f`](src/g2f). Team members: see [`CONTRIBUTING.md`](docs/CONTRIBUTING.md) for the Colab token, branches and naming. The [project guide](docs/PROJECT_GUIDE.md) explains the features and terms.
+
+## Team
+
+| Name | Role |
+|---|---|
+| [Muhammad Saif Jamal](https://github.com/mjamalbscs24seecs) | Team lead, final model and submission |
+| [Muhammad Ibrahim](https://github.com/mibrahim2027) | Genetics |
+| Umer Tahir | Team member |
+| Sana Ur Rehman | Model tuning |
+| Haris | Team member |
