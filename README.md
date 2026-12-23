@@ -65,7 +65,6 @@ The final settings are in [`configs/final.yaml`](configs/final.yaml), and the sh
 | Name | Role |
 |---|---|
 | [Muhammad Saif Jamal](https://github.com/mjamalbscs24seecs) | Team lead, final model and submission |
-| [Muhammad Ibrahim](https://github.com/mibrahim2027) | Genetics |
+| [Muhammad Ibrahim](https://github.com/mibrahim2027) and Sana Ur Rehman | Genetics and model tuning |
 | Umer Tahir | Team member |
-| Sana Ur Rehman | Model tuning |
 | Haris | Team member |
