@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -31,12 +32,14 @@ LOG_COLUMNS = ["run_id", "date", "owner", "model", "config_name", "feature_versi
 
 
 def _r_mean(m: dict):
-    """Mean within-environment r over 2023 and 2024 (also works for runs logged before r_val_mean existed)."""
-    if m.get("r_val_mean") is not None:
-        return m["r_val_mean"]
+    """Mean within-environment r over 2023 and 2024, or None unless both years have a valid score.
+
+    Computed from the yearly values, not from the stored r_val_mean: that one can come from a single year,
+    and runs logged before it existed do not have it."""
     vals = [m.get(f"r_within_site_{y}") for y in (2023, 2024)]
-    vals = [v for v in vals if v is not None]
-    return round(sum(vals) / len(vals), 4) if vals else None
+    if any(v is None or not math.isfinite(v) for v in vals):
+        return None
+    return round(sum(vals) / len(vals), 4)
 
 
 def _git_commit() -> str:
@@ -129,22 +132,23 @@ def leaderboard(n: int = 15) -> pd.DataFrame:
 
 def promote_if_best(run_dir: Path, tolerance: float = 0.005) -> bool:
     """Copy this run to runs/best/ only if it RAISES the mean within-environment r of 2023 and 2024
-    (the competition metric) AND neither year's r is lower than the current best by more than `tolerance`."""
+    (the competition metric) AND neither year's r is lower than the current best by more than `tolerance`.
+    A run without a valid r for both years is never promoted, and never blocks a run that has one."""
     run_dir = Path(run_dir)
     mine = json.loads((run_dir / "metrics.json").read_text())
     best_file = P.best / "metrics.json"
     best = json.loads(best_file.read_text()) if best_file.exists() else None
     my_r = _r_mean(mine)
     if my_r is None:
-        print("not promoted: no within-environment r for 2023/2024")
+        print("not promoted: needs a valid within-environment r for both 2023 and 2024")
         return False
-    if best is not None:
-        best_r = _r_mean(best)
+    best_r = _r_mean(best) if best else None
+    if best_r is not None:
         reasons = []
-        if best_r is not None and my_r <= best_r:
+        if my_r <= best_r:
             reasons.append(f"mean r {my_r} <= best {best_r}")
         for k in ("r_within_site_2023", "r_within_site_2024"):
-            if k in mine and k in best and mine[k] < best[k] - tolerance:
+            if mine[k] < best[k] - tolerance:
                 reasons.append(f"{k} {mine[k]} lower than best {best[k]}")
         if reasons:
             print(f"not promoted (best is still {best['run_id']}): " + "; ".join(reasons))
