@@ -10,9 +10,13 @@ Here r is the correlation between predicted and real yield, calculated inside ea
 
 ## The problem
 
+<img src="docs/assets/problem.svg" width="100%" alt="Illustration. In one field hybrid A is tallest and C is shortest. In another field and year, C is tallest and A is last.">
+
 The same hybrid can come first in one field and last in another, because genes and growing conditions act together. The competition asks for the yield of 8,230 hybrid and field combinations in 2026. It scores how well we order the hybrids **inside each field**, so knowing which fields are good earns nothing.
 
 We train on 128,597 rows of Genomes to Fields data from 2014 to 2025. Each row is one hybrid in one field trial.
+
+<img src="docs/assets/features.svg" width="100%" alt="The 320 input columns: 203 crop model, 50 DNA summary, 44 weather, 10 soil, 8 site, 4 missing-data flags and 1 genetic score.">
 
 ## How it works
 
@@ -22,7 +26,13 @@ We train on 128,597 rows of Genomes to Fields data from 2014 to 2025. Each row i
 2. **Yield model.** LightGBM combines that score with weather, soil, location and 50 PCA columns that summarise the markers.
 3. **Tuning.** We ran 30 Optuna trials and kept the settings with the best mean r over 2023 and 2024.
 
+LightGBM builds its trees one after another. Each new tree corrects the errors that are left:
+
+<img src="docs/assets/boosting.gif" width="100%" alt="Animated illustration of gradient boosting. The prediction line fits the points more closely as trees are added, and the remaining errors shrink.">
+
 ## Results
+
+<img src="docs/assets/results.svg" width="100%" alt="Mean r inside fields: XGBoost baseline 0.341, LightGBM baseline 0.351, LightGBM with genetic score, tuned, 0.369. The table below has the values for each season.">
 
 | Model | r 2023 | r 2024 | Mean r |
 |---|---:|---:|---:|
