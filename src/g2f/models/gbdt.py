@@ -8,6 +8,9 @@
 Configs with genetic_score.enabled: true (e.g. lgbm_geno_gv) get the geno_gv feature added inside
 every split by g2f.features.genetic.prepare_split. Outside validate/tune (holdout, final fit) call
 prepare_split yourself, as notebook 90 does.
+
+target_mode: env_centered trains on yield minus the field's mean yield, because the metric only ranks hybrids
+inside a field. predict still returns Mg/ha: the site's mean field yield in the fit years is added back.
 """
 from __future__ import annotations
 
@@ -21,6 +24,7 @@ import pandas as pd
 from ..data import feature_columns
 from ..evaluate import rmse, within_env_r
 from ..features.genetic import prepare_split
+from .genomic import env_deviation
 from ..splits import validation_split
 
 
@@ -37,6 +41,10 @@ class GbdtModel:
             raise ValueError(f"GbdtModel handles model: xgb or lgbm, got {self.kind}")
         self.params = {**cfg.get("params", {}), **(params or {})}
         self.target = cfg["target"]
+        mode = cfg.get("target_mode", "absolute")
+        if mode not in ("absolute", "env_centered"):
+            raise ValueError(f"target_mode must be absolute or env_centered, got {mode}")
+        self.centred = mode == "env_centered"
 
     def _x(self, df: pd.DataFrame) -> pd.DataFrame:
         x = df[self.num_cols + self.cat_cols].copy()
@@ -58,12 +66,26 @@ class GbdtModel:
         self.categories = {c: sorted(df[c].dropna().astype(str).unique()) for c in self.cat_cols}
         df = df.dropna(subset=[self.target])
         x = self._x(df.assign(**{c: df[c].astype(str) for c in self.cat_cols}))
-        self.model = self._build().fit(x, df[self.target])
+        if self.centred:
+            self._fit_levels(df)
+        self.model = self._build().fit(x, env_deviation(df, self.target) if self.centred else df[self.target])
         return self
+
+    def _fit_levels(self, df: pd.DataFrame) -> None:
+        """Mean field yield per site, per state and overall (every field counts once, whatever its size)."""
+        fields = df.groupby("env").agg({self.target: "mean", "site": "first", "state": "first"})
+        self.levels = {c: fields.groupby(c)[self.target].mean() for c in ("site", "state")}
+        self.overall_level = float(fields[self.target].mean())
+
+    def _level(self, df: pd.DataFrame) -> np.ndarray:
+        """Expected field yield: the site's mean, else the state's, else overall. Constant inside a field."""
+        by_site, by_state = (df[c].map(self.levels[c]) for c in ("site", "state"))
+        return by_site.fillna(by_state).fillna(self.overall_level).to_numpy(float)
 
     def predict(self, df: pd.DataFrame) -> np.ndarray:
         x = self._x(df.assign(**{c: df[c].astype(str) for c in self.cat_cols}))
-        return self.model.predict(x)
+        p = self.model.predict(x)
+        return p + self._level(df) if self.centred else p
 
     def feature_importance(self) -> pd.Series:
         return pd.Series(self.model.feature_importances_, index=self.num_cols + self.cat_cols).sort_values(
