@@ -11,6 +11,7 @@ again after a disconnect: finished fits are skipped. report averages the seeds, 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -28,6 +29,7 @@ from g2f.data import load_train  # noqa: E402
 from g2f.features.genetic import prepare_split  # noqa: E402
 from g2f.features.parents import COLUMNS as PARENT_COLUMNS  # noqa: E402
 from g2f.models.gbdt import GbdtModel  # noqa: E402
+from g2f.paths import P  # noqa: E402
 from g2f.splits import validation_split  # noqa: E402
 
 ABSOLUTE, CENTRED = "absolute_pc50", "centred_pc50"          # the two references in the report
@@ -59,6 +61,13 @@ def env_r(pred: pd.DataFrame) -> pd.Series:
     return pd.Series({env: r(g) for env, g in pred.groupby("env")[["pred", "yield_mg_ha"]]}, dtype=float)
 
 
+def data_fingerprint(df: pd.DataFrame) -> dict:
+    """Hashes of the table's names and values and of the marker file, so a rebuilt table is never mixed in."""
+    h = hashlib.sha256("|".join(map(str, df.columns)).encode())
+    h.update(pd.util.hash_pandas_object(df, index=False).to_numpy().tobytes())
+    return {"table": h.hexdigest()[:16], "markers": hashlib.sha256(P.genotype_markers.read_bytes()).hexdigest()[:16]}
+
+
 def check_settings(out: Path, settings: dict) -> None:
     """One DIR holds one experiment: refuse to add fits made from other data, features or parameters."""
     path = out / "settings.json"
@@ -80,8 +89,8 @@ def run(out: Path, features: str, years: list[int], seeds: list[int], recipes: l
     df = df[df["year"] < SEALED_FROM]
     if features == "genetics":
         df = df.drop(columns=[c for c in df.columns if ENV_COLUMNS.match(c)])
-    check_settings(out, {"features": features, "rows": len(df), "columns": df.shape[1],
-                         "yield_sum": round(float(df[cfg["target"]].sum()), 3),
+    check_settings(out, {"features": features, "rows": len(df), "columns": df.shape[1], **data_fingerprint(df),
+                         "recipes": {k: list(v) for k, v in RECIPES.items()},
                          "params": {k: v for k, v in cfg["params"].items() if k != "n_jobs"},
                          "genetic_score": cfg["genetic_score"], "parent_effects": cfg["parent_effects"]})
 
@@ -148,6 +157,15 @@ def passes_rule(diff: pd.Series) -> tuple[bool, pd.Series]:
     return bool(delta.mean(skipna=False) > 0 and (delta >= -MAX_YEAR_DROP).all()), delta
 
 
+def choice_scores(er: pd.DataFrame) -> pd.Series:
+    """Mean r on the choice years, on the environments where every recipe has an r. A recipe without any r in one
+    of those years gets NaN and cannot be chosen."""
+    er = er.loc[CHOICE_YEARS]
+    ok = er.groupby(level="year").count().gt(0).all()
+    common = er.loc[:, ok].dropna()
+    return common.groupby(level="year").mean().reindex(CHOICE_YEARS).mean(skipna=False).reindex(er.columns)
+
+
 def report(out: Path) -> None:
     er, seeds = load_env_r(out)
     settings = json.loads((out / "settings.json").read_text())
@@ -159,11 +177,12 @@ def report(out: Path) -> None:
           + ")\n" + scored.T.to_string())
     if er.isna().any(axis=None):
         print("WARNING: r is undefined in some environments (constant prediction or yield, or fewer than 3 rows). "
-              "They are left out of the means above, so means with different counts are not comparable.")
+              "They are left out of the means above, so means with different counts are not comparable. "
+              "The choice below uses only the environments that every recipe has.")
     if not set(CHOICE_YEARS) <= set(r.index):
         print(f"\nNo choice: needs {CHOICE_YEARS}")
         return
-    choice = r.loc[CHOICE_YEARS].mean(skipna=False)
+    choice = choice_scores(er)
     chosen = choice.idxmax()
     print(f"\nChoice on {CHOICE_YEARS} only (mean r)\n"
           + choice.sort_values(ascending=False).to_string(float_format="%.4f") + f"\nchosen: {chosen}")

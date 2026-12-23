@@ -47,10 +47,10 @@ def test_unseen_site_gets_state_then_overall_mean(train, cfg):
 
 
 def test_level_is_the_mean_of_field_means(cfg):
-    # fields: A 10 (4 rows), A 6 (2 rows), B 2 (4 rows); no spread inside a field, so the model predicts 0
-    env = ["A_2014"] * 4 + ["A_2015"] * 2 + ["B_2015"] * 4
-    fit = pd.DataFrame({"env": env, "site": [e[0] for e in env], "state": "IA", "geno_pc_01": np.arange(10.0),
-                        "yield_mg_ha": [10.0] * 4 + [6.0] * 2 + [2.0] * 4})
+    # fields: A 10 (5 rows), A 6 (2 rows), B 2 (4 rows); no spread inside a field, so the model predicts 0
+    env = ["A_2014"] * 5 + ["A_2015"] * 2 + ["B_2015"] * 4
+    fit = pd.DataFrame({"env": env, "site": [e[0] for e in env], "state": "IA", "geno_pc_01": np.arange(11.0),
+                        "yield_mg_ha": [10.0] * 5 + [6.0] * 2 + [2.0] * 4})
     new = pd.DataFrame({"env": list("abcd"), "site": ["A", "B", "NEW", None], "state": ["IA", "IA", "IA", "ZZ"],
                         "geno_pc_01": 1.0})
     m = GbdtModel(cfg).fit(fit)

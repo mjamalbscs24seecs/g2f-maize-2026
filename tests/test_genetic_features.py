@@ -44,6 +44,12 @@ def test_parent_mean_by_hand(cfg):
     assert "geno_p1_mean" not in fit.columns and "geno_p1_mean" not in new.columns
 
 
+def test_self_cross_counts_once(cfg):
+    fit = pd.DataFrame({"env": "A_2014", "year": 2014, "hybrid": ["X/X", "X/T", "Y/T"], "yield_mg_ha": [10., 7., 7.]})
+    out = add_parent_effects(cfg, fit, pd.DataFrame({"hybrid": ["X/Q"]}))[1]
+    assert out.geno_p1_mean[0] == 0.5                    # (2 - 1) / 2, not (2 + 2 - 1) / 3
+
+
 def test_missing_yield_does_not_spoil_a_parent(cfg):
     fit = pd.DataFrame({"env": "A_2014", "year": 2014, "hybrid": ["X/T", "Y/T", "X/U"],
                         "yield_mg_ha": [10., 8., np.nan]})
