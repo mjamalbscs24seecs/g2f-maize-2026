@@ -39,6 +39,7 @@ ENVIRONMENT = r"^(?:wx|ec_|soil_|has_|lat$|lon$|irrigated$|plant_doy$)"
 N_STARTUP = 10            # random first trials, the same number as Optuna's default
 TOLERANCE = 0.005         # promotion rule: neither year may lose more than this
 REFERENCE = "lgbm_centred"
+UNTUNED_OF = {"lgbm_tuned": "lgbm_centred", "xgb_tuned": "xgb_centred"}     # did tuning help this model?
 GENETIC_SCORE = {"enabled": True, "alphas": [1, 10, 100, 300, 1000, 3000, 10000, 30000], "oof_folds": 5}
 UNTUNED = {               # configs/final.yaml on origin/model/sa-final-tuned-lgbm-gv
     "n_estimators": 900, "learning_rate": 0.02781230137250614, "num_leaves": 45, "min_child_samples": 128,
@@ -138,12 +139,16 @@ def ridge_score(val: pd.DataFrame) -> pd.Series:
 def run_confirm(args) -> None:
     (lgbm, n_lgbm), (xgb, n_xgb) = (tuned_params(args.out, k, args.features) for k in ("lgbm", "xgb"))
     candidates = {"lgbm_tuned": recipe("lgbm", lgbm), "xgb_tuned": recipe("xgb", xgb),
-                  REFERENCE: recipe("lgbm", UNTUNED), "lgbm_absolute": recipe("lgbm", UNTUNED, "absolute"),
+                  REFERENCE: recipe("lgbm", UNTUNED),
+                  "xgb_centred": recipe("xgb", load_config("xgb_baseline")["params"]),
+                  "lgbm_absolute": recipe("lgbm", UNTUNED, "absolute"),
                   "ridge": {"model": "ridge", "genetic_score": GENETIC_SCORE}}
     trials = {"lgbm_tuned": n_lgbm, "xgb_tuned": n_xgb}
     for name, rec in candidates.items():
         settings = {"features": args.features, "seeds": args.seeds, "recipe": rec}
         path = args.out / f"{name}.json"
+        if not path.exists() and any((args.out / f"{name}_{y}.parquet").exists() for y in CHECK_YEARS):
+            raise SystemExit(f"{name}_*.parquet has no {name}.json, so its settings are unknown. Delete those files.")
         if path.exists() and json.loads(path.read_text())["settings"] != settings:
             raise SystemExit(f"{path} holds other settings (features, seeds or parameters). Use a new --out, or "
                              f"delete {name}.json and {name}_*.parquet to score this candidate again.")
@@ -173,10 +178,10 @@ def run_confirm(args) -> None:
 
 # ---- report ----
 
-def paired(r: pd.DataFrame, name: str, n_boot: int = 10_000, seed: int = 42) -> dict:
+def paired(r: pd.DataFrame, name: str, reference: str = REFERENCE, n_boot: int = 10_000, seed: int = 42) -> dict:
     """Per-environment r of `name` minus the reference, on fields both score. The mean weights both years equally
     and the bootstrap resamples fields inside each year."""
-    d = (r[name] - r[REFERENCE]).dropna()
+    d = (r[name] - r[reference]).dropna()
     by_year = {y: d.xs(y, level="year").to_numpy() for y in CHECK_YEARS}
     rng = np.random.default_rng(seed)
     boot = np.mean([v[rng.integers(0, len(v), (n_boot, len(v)))].mean(axis=1) for v in by_year.values()], axis=0)
@@ -187,26 +192,31 @@ def paired(r: pd.DataFrame, name: str, n_boot: int = 10_000, seed: int = 42) -> 
             "passes": mean > 0 and min(diff.values()) >= -TOLERANCE}
 
 
-def write_config(name: str, info: dict, score: pd.Series, diff: pd.Series) -> None:
-    kind, s = info["settings"]["recipe"]["model"], info["settings"]
-    untuned = {"lgbm": (UNTUNED, "the untuned centred model's"),
-               "xgb": (load_config("xgb_baseline")["params"], "xgb_baseline's (not scored on this target)")}[kind]
-    params = s["recipe"]["params"] if diff.passes else untuned[0]
+def write_config(name: str, info: dict, scores: pd.DataFrame, diff: dict) -> None:
+    """Write the tuned recipe if tuning beat the same model untuned. Otherwise XGBoost gets its untuned recipe, and
+    LightGBM gets no file, because that would repeat configs/lgbm_centred.yaml."""
+    untuned, path = UNTUNED_OF[name], CONFIG_DIR / f"{name}.yaml"
+    chosen = name if diff["passes"] else untuned
+    if chosen == REFERENCE:
+        print(f"{name}: tuning did not beat {untuned}, no config written" +
+              (f". {path} is from an earlier run: delete it" if path.exists() else ""))
+        return
+    s, score = info[name]["settings"], scores.loc[chosen]
     head = [f"Stage 4 candidate, written by experiments/stage4_tuning.py ({s['features']} features).",
-            f"Tuned with {info['trials']} Optuna trials on mean within-env r of {TUNE_YEARS[0]} + {TUNE_YEARS[1]}.",
-            f"Tuned model, seeds {s['seeds']}: r 2023 {score.r_2023:.4f}, r 2024 {score.r_2024:.4f}.",
-            f"Minus the untuned centred LightGBM: {diff.d_mean:+.4f} (95% interval {diff.low:+.4f} to "
-            f"{diff.high:+.4f}, {diff.n_env} fields)."]
-    if not diff.passes:
-        head.append(f"Tuning FAILED the promotion rule, so the params below are {untuned[1]}.")
-    body = {"seeds": [42, 7, 2026], **recipe(kind, params)}
-    path = CONFIG_DIR / f"{name}.yaml"
+            f"Tuned with {info[name]['trials']} Optuna trials on mean within-env r of "
+            f"{TUNE_YEARS[0]} + {TUNE_YEARS[1]}.",
+            f"Tuned minus untuned ({untuned}): {diff['d_mean']:+.4f} (95% interval {diff['low']:+.4f} to "
+            f"{diff['high']:+.4f}, {diff['n_env']} fields).",
+            "The params below are the " +
+            ("tuned ones." if diff["passes"] else "UNTUNED ones: tuning failed the rule."),
+            f"They score r 2023 {score.r_2023:.4f}, r 2024 {score.r_2024:.4f} with seeds {s['seeds']}."]
+    body = {"seeds": s["seeds"], **info[chosen]["settings"]["recipe"]}
     path.write_text("".join(f"# {h}\n" for h in head) + yaml.safe_dump(body, sort_keys=False))
-    print(f"wrote {path} ({'tuned' if diff.passes else 'UNTUNED'} params)")
+    print(f"wrote {path} ({'tuned' if diff['passes'] else 'UNTUNED'} params)")
 
 
 def run_report(args) -> None:
-    names = ["lgbm_tuned", "xgb_tuned", REFERENCE, "lgbm_absolute", "ridge"]
+    names = ["lgbm_tuned", "xgb_tuned", REFERENCE, "xgb_centred", "lgbm_absolute", "ridge"]
     ready = [n for n in names if all((args.out / f"{n}_{y}.parquet").exists() for y in CHECK_YEARS)]
     if REFERENCE not in ready:
         raise SystemExit(f"{REFERENCE} has no predictions for {CHECK_YEARS} in {args.out}: run confirm first")
@@ -233,15 +243,21 @@ def run_report(args) -> None:
           str({n: i["trials"] for n, i in info.items() if i["trials"]}))
     print("\nWithin-env r (RMSE is a diagnostic; the ridge score is not on the yield scale)")
     print(scores.astype({c: int for c in scores if c.startswith("n_env")}).round(4).to_string())
+    if scores[[c for c in scores if c.startswith("n_env")]].nunique().max() > 1:
+        print("WARNING: n_env differs, so the means above cover different fields. Use the paired differences below.")
     print(f"\nPaired difference from {REFERENCE} (untuned), 95% bootstrap interval of the mean")
     print(diffs.infer_objects().round(4).to_string())
+    tuning = {n: paired(r, n, u) for n, u in UNTUNED_OF.items() if n in ready and u in ready}
+    if tuning:
+        print("\nDid tuning help? Tuned minus the same model untuned")
+        print(pd.DataFrame(tuning).T.infer_objects().round(4).to_string())
     print(f"\npasses = mean rises and neither year falls by more than {TOLERANCE}")
     if args.write_configs:
-        for n in ("lgbm_tuned", "xgb_tuned"):
-            if n in ready:
-                write_config(n, info[n], scores.loc[n], diffs.loc[n])
+        for n in UNTUNED_OF:
+            if n in tuning:
+                write_config(n, info, scores, tuning[n])
             else:
-                print(f"{n}: no config written, predictions are missing")
+                print(f"{n}: no config written, predictions of {n} or {UNTUNED_OF[n]} are missing")
 
 
 def main(argv=None) -> None:

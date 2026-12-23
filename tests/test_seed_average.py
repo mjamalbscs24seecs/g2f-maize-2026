@@ -42,6 +42,12 @@ def test_one_seed_matches_validate(cfg, train):
     pd.testing.assert_frame_equal(validate_seeds(cfg, train, verbose=False), validate(cfg, train, verbose=False))
 
 
+def test_validate_seeds_is_the_mean_of_validate_runs(cfg, train):
+    p = validate_seeds({**cfg, "seeds": SEEDS}, train, verbose=False)
+    single = [validate({**cfg, "seed": s}, train, verbose=False)["pred"] for s in SEEDS]
+    np.testing.assert_allclose(p["pred"], np.mean(single, axis=0))
+
+
 def test_split_features_are_built_once_per_year(cfg, train, monkeypatch):
     calls, real = [], seed_average.prepare_split
 
