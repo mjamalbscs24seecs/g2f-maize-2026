@@ -4,7 +4,7 @@
 
 We predict how well corn hybrids will yield in a season the model has never seen, from their DNA and the conditions in the field. This is our team's entry to the [Genomes to Fields 2026 prediction competition](https://www.maizegxeprediction.org/about/).
 
-**Our final model reaches r = 0.369 inside fields**, averaged over the 2023 and 2024 seasons. Our first LightGBM model reached 0.351.
+**Our final model reaches r = 0.369 inside fields**, averaged over the 2023 and 2024 seasons. Our first LightGBM model reached 0.351. Averaging it with a DNA-only model [adds a little more](#what-we-learned), mostly in seasons full of new hybrids. That step is tested but not yet part of the final model.
 
 Here r is the correlation between predicted and real yield, calculated inside each field and then averaged over fields. An r of 1 is a perfect match and 0 is no better than chance.
 
@@ -42,6 +42,48 @@ LightGBM builds its trees one after another. Each new tree corrects the errors t
 
 We scored the 2025 holdout once and got r = 0.429. That run used an earlier 15-trial version of the settings. The final settings were not scored on 2025.
 
+## What we learned
+
+After choosing the final model, we tested more ideas on up to six seasons, 2019 to 2024. Ranges in brackets are 95% intervals over fields.
+
+### Averaging two models helps
+
+The best result comes from averaging two different models:
+
+- **LightGBM with the final settings**, trained on how far each hybrid is above or below its field's average, not on the yield itself.
+- **The ridge regression score**, which uses DNA only.
+
+We put both on the same scale inside each field and take the mean. Over 160 fields, r rises by **0.008 [0.001, 0.014]** against the final model.
+
+<img src="docs/assets/gain.svg" width="100%" alt="Change in r of the averaged model against the final model. 2019: minus 0.005, 2020: minus 0.002, 2021: plus 0.002, 2022: plus 0.034, 2023: minus 0.004, 2024: plus 0.023. 2020, 2022 and 2024 have mostly new hybrids.">
+
+| Mean r | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | All six |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Final model | 0.238 | 0.093 | 0.335 | 0.336 | 0.454 | 0.285 | 0.290 |
+| **Averaged with ridge** | 0.233 | 0.091 | 0.337 | **0.369** | 0.449 | **0.308** | **0.298** |
+
+These runs average three random seeds, so 2023 and 2024 differ slightly from the results table above.
+
+The gain comes from 2022 and 2024. In 2019, 2020 and 2023, r falls slightly. Giving LightGBM 70% of the weight and ridge 30% works about as well or slightly better: +0.010 [0.005, 0.015], with the weight for each season chosen on the other five.
+
+### New hybrids are the hard part
+
+The final model reaches r = 0.43 for hybrids it has seen in earlier seasons. For new hybrids it reaches 0.24 if both parents are known, and 0.13 otherwise. Only 18% of the 2026 rows are hybrids that were grown between 2014 and 2024, so this matters for the competition. In 2020, 2022 and 2024, when most hybrids were new, averaging adds 0.019 [0.009, 0.029].
+
+### What else we tried
+
+| Idea | Change in r | Seasons | Result |
+|---|---:|---|---|
+| Add the genetic score to the first LightGBM model | +0.030 [0.016, 0.044] | 2020 to 2022 | Helps, in the final model |
+| Train on yield minus the field average, without the ridge average | +0.001 [−0.006, 0.007] | 2023, 2024 | No clear gain |
+| Tune LightGBM again, on 2021 and 2022 | −0.005 [−0.012, 0.001] | 2023, 2024 | No gain |
+| Tune XGBoost the same way | +0.011 [0.003, 0.020] | 2023, 2024 | Better than before, but not ahead of LightGBM |
+| Keep 20 DNA summary columns, not 50 | −0.019 [−0.032, −0.006] | 2023, 2024 | Worse |
+| Add the average yield of each parent | −0.003 [−0.008, 0.001] | 2023, 2024 | No gain |
+| Add a drought index (SPEI) | −0.002 [−0.005, 0.000] | 2019 to 2022 | No gain |
+
+Each row compares a model with the same model without the change.
+
 ## How we tested it
 
 <img src="docs/assets/validation.svg" width="100%" alt="Validation 1 trains on 2014 to 2022 and scores 2023. Validation 2 trains on 2014 to 2023 and scores 2024. The holdout trains on 2014 to 2024 and scores 2025 once. The submission trains on 2014 to 2025 and predicts 2026.">
@@ -65,6 +107,6 @@ The final settings are in [`configs/final.yaml`](configs/final.yaml), and the sh
 | Name | Work |
 |---|---|
 | [Muhammad Saif Jamal](https://github.com/mjamalbscs24seecs) | Team lead, final model and submission |
-| [Muhammad Ibrahim](https://github.com/mibrahim2027) and Sana Ur Rehman | **Genetics:** compared ways to give the model DNA information, always scored on an unseen season<br>**Model tuning:** 30 trials each for LightGBM and XGBoost, chosen on 2021 and 2022, checked on 2023 and 2024<br>**Fair comparison:** a [script](experiments/audit_eval.py) that scores each recipe by season, with repeated seeds and different sets of fields<br>**Leakage checks:** [tests](tests/test_audit.py) that future yields cannot reach the model and that shuffled yields give no skill |
+| [Muhammad Ibrahim](https://github.com/mibrahim2027) and Sana Ur Rehman | **Genetics:** compared ways to give the model DNA information, always scored on an unseen season<br>**Model tuning:** 30 trials each for LightGBM and XGBoost, chosen on 2021 and 2022, checked on 2023 and 2024<br>**Averaging:** LightGBM and ridge combined, tested on six seasons<br>**Fair comparison:** a [script](experiments/audit_eval.py) that scores each recipe by season, with repeated seeds and different sets of fields<br>**Leakage checks:** [tests](tests/test_audit.py) that future yields cannot reach the model and that shuffled yields give no skill |
 | Umer Tahir | Team member |
 | Abbas Raza Zaidi | Team member |
