@@ -34,9 +34,10 @@ Differences in r with 95% intervals over 52 fields:
 - Tuning XGBoost helps XGBoost, but only until it is level with LightGBM.
 
 ## What the next member must know
-- **The one combination worth using:** put the centred LightGBM and the marker ridge score on the same scale inside each field (subtract the mean, divide by the standard deviation) and add them. Against the team recipe this gives +0.008 (0.002 to 0.014) over 2019 to 2024, 160 fields. On 2023 and 2024 alone, mean r is 0.379 against 0.369, a gain of +0.009 (-0.001 to 0.019).
-- That gain comes from 2022 (+0.034) and 2024 (+0.023). In the other four years it lies between -0.005 and +0.002. Treat it as small and uncertain.
-- 2020, 2022 and 2024 are seasons with mostly new hybrids, like 2026. There the average gains +0.019 (0.009 to 0.029) over the team recipe. In 2019, 2021 and 2023 it gains nothing: -0.003 (-0.010 to 0.005). This split was made after the scores were known.
+- **The one combination worth using:** put the centred LightGBM and the marker ridge score on the same scale inside each field (subtract the mean, divide by the standard deviation) and add them. Against the team recipe this gives +0.007 (0.001 to 0.013) over 2019 to 2024, 160 fields. On 2023 and 2024 alone, mean r is 0.379 against 0.369, a gain of +0.009 (-0.001 to 0.019).
+- That gain comes mostly from 2022 and 2024 (+0.023 each). In the other four years it lies between -0.005 and +0.006. Treat it as small and uncertain.
+- The scores of 2019 and 2020 use a table rebuilt from public data, because there are no runs on the official table for those years. 2021 to 2024 use the official table.
+- 2020, 2022 and 2024 are seasons with mostly new hybrids, like 2026. There the average gains +0.015 (0.006 to 0.024) over the team recipe. In 2019, 2021 and 2023 it gains nothing: -0.001 (-0.009 to 0.007). This split was made after the scores were known.
 - The averaged score only ranks hybrids. Before a submission, put it back on the Mg/ha scale of each field: `check_submission` rejects negative values.
 - Notebook 90 trains `GbdtModel`, which ignores `seeds`. It needs `SeedAverage` in both training cells if the submitted recipe averages seeds. The owner of notebook 90 must make that change.
 - The untuned settings were chosen earlier on 2023 and 2024, so the check favours them over the newly tuned ones.
