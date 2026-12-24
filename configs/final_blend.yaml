@@ -1,0 +1,23 @@
+# Second candidate for the 2026 submission: 70% field-centred LightGBM (mean of three seeds) + 30% marker ridge score.
+# Against final.yaml, saved predictions of 2019-2024 (160 fields): r +0.010 [0.005, 0.014], and +0.009 [0.005, 0.014]
+# when the weight of each season is chosen on the other five. Most of the gain is in 2022 and 2024.
+# Not scored on 2025. Use it with CONFIG = "final_blend" in notebook 90.
+model: lgbm
+target_mode: env_centered     # absolute (default) | env_centered; predictions are Mg/ha in both modes
+params:
+  n_estimators: 900
+  learning_rate: 0.02781230137250614
+  num_leaves: 45
+  min_child_samples: 128
+  subsample: 0.6788330439794685
+  subsample_freq: 1
+  colsample_bytree: 0.8725905246016259
+  reg_lambda: 0.021317953544205237
+  reg_alpha: 0.017633072455559385
+genetic_score:
+  enabled: true
+  alphas: [1, 10, 100, 300, 1000, 3000, 10000, 30000]   # ridge penalty, picked by leave-one-out CV
+  oof_folds: 5          # fit rows get an out-of-fold score from groups of whole years
+seeds: [42, 7, 2026]
+blend:
+  ridge_weight: 0.3
