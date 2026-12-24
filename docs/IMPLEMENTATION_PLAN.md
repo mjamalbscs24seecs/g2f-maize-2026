@@ -72,7 +72,7 @@ RULES (must follow)
 7. Shared files (configs/base.yaml, src/g2f/paths.py, splits.py, evaluate.py, config.py) change only after telling SAIF in the team chat.
 
 SETUP STEPS TO WALK ME THROUGH
-a) Accept the GitHub invite. Clone the repo. In the repo: pip install -e . nbstripout pre-commit ; nbstripout --install ; pre-commit install. (If the file pre-commit-config.yaml exists without a dot, rename it to .pre-commit-config.yaml.)
+a) Accept the GitHub invite. Clone the repo. In the repo: pip install -e ".[dev]" ; nbstripout --install ; pre-commit install. (If the file pre-commit-config.yaml exists without a dot, rename it to .pre-commit-config.yaml.)
 b) Add the shared Drive folder G2F_project to My Drive (Organize > Add shortcut).
 c) Create a GitHub fine-grained token: only repo g2f-maize-2026, permission Contents: Read and write. In Colab, key icon > Add new secret named GH_TOKEN, enable Notebook access.
 d) In Colab: File > Open notebook > GitHub tab > mjamalbscs24seecs/g2f-maize-2026 > notebooks/20_gbdt_baseline_tuning.ipynb. Set OWNER to my initials in the first cell. Runtime > T4 GPU. Run the setup cell and sections 1 and 2. XGBoost should give within-environment r about 0.44 (2023) and 0.25 (2024), RMSE about 2.52 and 2.85. Do NOT use Colab "save to GitHub"; use File > Save a copy in Drive.
