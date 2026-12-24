@@ -1,0 +1,254 @@
+[
+ {
+  "id": "g01",
+  "hypothesis": "Plot yields contain row, range and block trends. Without them the training target is cleaner.",
+  "group": "all",
+  "patch": {
+   "adjust": true
+  },
+  "change": "{\"adjust\": true}"
+ },
+ {
+  "id": "g02",
+  "hypothesis": "Hybrid vigour depends on heterozygosity, which the additive and Gaussian kernels describe only in part.",
+  "group": "new_other",
+  "patch": {
+   "gxe": {
+    "dominance": 0.3
+   }
+  },
+  "change": "{\"gxe\": {\"dominance\": 0.3}}"
+ },
+ {
+  "id": "g03",
+  "hypothesis": "Fields with similar weather windows share hybrid effects more than fields of one state do.",
+  "group": "all",
+  "patch": {
+   "gxe": {
+    "env_sim": 0.5
+   }
+  },
+  "change": "{\"gxe\": {\"env_sim\": 0.5}}"
+ },
+ {
+  "id": "g04",
+  "hypothesis": "The same with crop-model covariates, which describe stress by growth stage.",
+  "group": "all",
+  "patch": {
+   "gxe": {
+    "env_sim": 0.5,
+    "env_prefix": [
+     "ec_"
+    ]
+   }
+  },
+  "change": "{\"gxe\": {\"env_sim\": 0.5, \"env_prefix\": [\"ec_\"]}}"
+ },
+ {
+  "id": "g05",
+  "hypothesis": "Old seasons hold older germplasm and other testers, so they say less about new crosses.",
+  "group": "new_known_parents",
+  "patch": {
+   "gxe": {
+    "half_life": 5
+   }
+  },
+  "change": "{\"gxe\": {\"half_life\": 5}}"
+ },
+ {
+  "id": "g06",
+  "hypothesis": "A mean of two plots has less noise than one plot.",
+  "group": "all",
+  "patch": {
+   "gxe": {
+    "plots": true
+   }
+  },
+  "change": "{\"gxe\": {\"plots\": true}}"
+ },
+ {
+  "id": "g07",
+  "hypothesis": "The score counts every field once, so large fields must not dominate the training.",
+  "group": "all",
+  "patch": {
+   "gxe": {
+    "equal_fields": true
+   }
+  },
+  "change": "{\"gxe\": {\"equal_fields\": true}}"
+ },
+ {
+  "id": "g08",
+  "hypothesis": "r ignores the spread of a field, so fields with a large yield spread must not dominate.",
+  "group": "all",
+  "patch": {
+   "gxe": {
+    "scale": true
+   }
+  },
+  "change": "{\"gxe\": {\"scale\": true}}"
+ },
+ {
+  "id": "t01",
+  "hypothesis": "As g05, for LightGBM.",
+  "group": "new_known_parents",
+  "patch": {
+   "trees": {
+    "half_life": 5
+   }
+  },
+  "change": "{\"trees\": {\"half_life\": 5}}"
+ },
+ {
+  "id": "t02",
+  "hypothesis": "As g07, for LightGBM.",
+  "group": "all",
+  "patch": {
+   "trees": {
+    "equal_fields": true
+   }
+  },
+  "change": "{\"trees\": {\"equal_fields\": true}}"
+ },
+ {
+  "id": "t03",
+  "hypothesis": "As g06, for LightGBM.",
+  "group": "all",
+  "patch": {
+   "trees": {
+    "plots": true
+   }
+  },
+  "change": "{\"trees\": {\"plots\": true}}"
+ },
+ {
+  "id": "t04",
+  "hypothesis": "As g08, for LightGBM.",
+  "group": "all",
+  "patch": {
+   "trees": {
+    "scale": true
+   }
+  },
+  "change": "{\"trees\": {\"scale\": true}}"
+ },
+ {
+  "id": "t05",
+  "hypothesis": "Only differences inside a field count, so markers relative to the field mean are the direct input.",
+  "group": "new_other",
+  "patch": {
+   "trees": {
+    "relative": true
+   }
+  },
+  "change": "{\"trees\": {\"relative\": true}}"
+ },
+ {
+  "id": "t06",
+  "hypothesis": "The score of the stronger genetic model is a better input than the ridge score.",
+  "group": "new_other",
+  "patch": {
+   "trees": {
+    "score": "gxe"
+   }
+  },
+  "change": "{\"trees\": {\"score\": \"gxe\"}}"
+ },
+ {
+  "id": "t07",
+  "hypothesis": "As t06, but LightGBM keeps the ridge score too.",
+  "group": "new_other",
+  "patch": {
+   "trees": {
+    "add_gxe": true
+   }
+  },
+  "change": "{\"trees\": {\"add_gxe\": true}}"
+ },
+ {
+  "id": "t08",
+  "hypothesis": "LightGBM that learns only what the genetic model missed adds more to the blend.",
+  "group": "seen",
+  "patch": {
+   "trees": {
+    "residual": true
+   }
+  },
+  "change": "{\"trees\": {\"residual\": true}}"
+ },
+ {
+  "id": "m01",
+  "hypothesis": "A ranking loss is closer to the metric. It enters as a third member.",
+  "group": "all",
+  "patch": {
+   "weights": {
+    "third": 0.2
+   },
+   "third": {
+    "objective": "rank"
+   }
+  },
+  "change": "{\"weights\": {\"third\": 0.2}, \"third\": {\"objective\": \"rank\"}}"
+ },
+ {
+  "id": "m02",
+  "hypothesis": "CatBoost makes other errors than LightGBM.",
+  "group": "all",
+  "patch": {
+   "weights": {
+    "third": 0.2
+   },
+   "third": {
+    "model": "catboost"
+   }
+  },
+  "change": "{\"weights\": {\"third\": 0.2}, \"third\": {\"model\": \"catboost\"}}"
+ },
+ {
+  "id": "m03",
+  "hypothesis": "Extra trees are smoother and make other errors than boosting.",
+  "group": "all",
+  "patch": {
+   "weights": {
+    "third": 0.2
+   },
+   "third": {
+    "model": "extratrees"
+   }
+  },
+  "change": "{\"weights\": {\"third\": 0.2}, \"third\": {\"model\": \"extratrees\"}}"
+ },
+ {
+  "id": "b01",
+  "hypothesis": "LightGBM knows seen hybrids, the genetic model is better on new ones.",
+  "group": "new_other",
+  "patch": {
+   "new_shift": 0.1
+  },
+  "change": "{\"new_shift\": 0.1}"
+ },
+ {
+  "id": "e01",
+  "hypothesis": "The crop-model columns overlap strongly and can cause overfitting.",
+  "group": "all",
+  "patch": {
+   "trees": {
+    "drop": [
+     "ec_"
+    ]
+   }
+  },
+  "change": "{\"trees\": {\"drop\": [\"ec_\"]}}"
+ },
+ {
+  "id": "p01",
+  "hypothesis": "Parameter change 1 of 3: a larger Gaussian share captures more gene combinations.",
+  "group": "new_other",
+  "patch": {
+   "gxe": {
+    "linear": 0.25
+   }
+  },
+  "change": "{\"gxe\": {\"linear\": 0.25}}"
+ }
+]
