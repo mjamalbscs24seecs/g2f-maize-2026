@@ -1,49 +1,112 @@
-# G2F 2026 maize yield prediction
+<img src="docs/assets/banner.svg" width="100%" alt="Which corn wins in a field it has never seen? Genomes to Fields 2026: maize yield prediction. Three corn plants of different heights.">
 
-Team code for the Genomes to Fields 2026 competition: predict `Yield_Mg_ha` for 8,230 (Env, Hybrid) pairs in 2026.
-Code lives here; **data, models and run outputs live on Google Drive** in `MyDrive/G2F_project/`.
+# Maize yield prediction, Genomes to Fields 2026
 
-## Quick start (Colab)
-1. Add your GitHub token to Colab Secrets as `GH_TOKEN` (key icon, left sidebar). See `docs/CONTRIBUTING.md`.
-2. Open a notebook from `notebooks/` in Colab (File → Open notebook → GitHub tab), set `OWNER` and `BRANCH` in the first cell, then *Run all*.
-3. Every run lands in `G2F_project/runs/<YYYYMMDD>_<model>_<desc>_<owner>/` and in `runs/results_log.csv`.
+We predict how well corn hybrids will yield in a season the model has never seen, from their DNA and the conditions in the field. This is our team's entry to the [Genomes to Fields 2026 prediction competition](https://www.maizegxeprediction.org/about/).
 
-## Splits and metric (same for everyone)
-| Part | Years | Use |
-|---|---|---|
-| fit | all years before the validation year | training |
-| validation | 2023, 2024 | compare and tune models on the mean within-environment r of both years |
-| holdout | 2025 | sealed until 18 Dec; the code refuses it until `holdout_open: true` |
-| test | 2026 | submission |
+**Our final model reaches r = 0.369 inside fields**, averaged over the 2023 and 2024 seasons. Our first LightGBM model reached 0.351. Averaging it with a DNA-only model [adds a little more](#what-we-learned), mostly in seasons full of new hybrids. That step is tested but not yet part of the final model.
 
-Metric (official, EvalAI challenge 2742): Pearson r between predicted and true yield **within each environment**, averaged over environments (`r_val_mean` = mean of 2023 and 2024; higher is better). RMSE is a diagnostic. Only 5 EvalAI submissions are allowed in total.
+Here r is the correlation between predicted and real yield, calculated inside each field and then averaged over fields. An r of 1 is a perfect match and 0 is no better than chance.
 
-## Layout
-```
-configs/      base.yaml (shared constants) + one yaml per model setting
-src/g2f/      paths, config, data, splits, evaluate, results_log, submission, features/, models/
-notebooks/    00 data prep · 20 gbdt · 90 final
-tests/        pytest smoke test on fake data
-scratch/<initials>/   personal sandbox, never imported
-docs/         IMPLEMENTATION_PLAN.md, PROJECT_GUIDE.md, CONTRIBUTING.md, handoff/, feature_changelog.md
-```
+## The problem
 
-## Owners and stages
-Work passes from member to member; see `docs/IMPLEMENTATION_PLAN.md` (start there) and `docs/PROJECT_GUIDE.md`.
+<img src="docs/assets/problem.svg" width="100%" alt="Illustration. In one field hybrid A is tallest and C is shortest. In another field and year, C is tallest and A is last.">
 
-| Stage | Member (initials) | Area |
-|---|---|---|
-| 1 and 6 | SAIF (`sa`), lead and submitter | `paths.py`, `config.py`, `splits.py`, `configs/base.yaml`, notebooks 00 and 90, final submission |
-| 2 | Member 2 (`ma`) | genetics: `models/genomic.py`, notebooks 30_* |
-| 3 | Member 3 (`mb`) | environment features and G×E: `features/`, notebooks 10_* |
-| 4 | Member 4 (`mc`) | `models/gbdt.py`, notebooks 20_* |
-| 5 | Member 5 (`md`) | `evaluate.py`, `results_log.py`, `submission.py`, notebooks 40_*, `configs/final.yaml` |
+The same hybrid can come first in one field and last in another, because genes and growing conditions act together. The competition asks for the yield of 8,230 hybrid and field combinations in 2026. It scores how well we order the hybrids **inside each field**, so knowing which fields are good earns nothing.
 
-## Status
-| Model | r 2023 | r 2024 | r mean | RMSE 2023 | RMSE 2024 |
-|---|---|---|---|---|---|
-| LightGBM baseline | 0.445 | 0.257 | 0.351 | 2.495 | 2.819 |
-| XGBoost baseline | 0.436 | 0.245 | 0.341 | 2.519 | 2.849 |
-| Ridge | | | | 2.98 | 3.16 |
+We train on 128,597 rows of Genomes to Fields data from 2014 to 2025. Each row is one hybrid in one field trial.
 
-The live numbers are in `G2F_project/runs/results_log.csv`.
+<img src="docs/assets/features.svg" width="100%" alt="The 320 input columns: 203 crop model, 50 DNA summary, 44 weather, 10 soil, 8 site, 4 missing-data flags and 1 genetic score.">
+
+## How it works
+
+<img src="docs/assets/pipeline.svg" width="100%" alt="DNA markers go into a ridge regression that gives one genetic score. The score, 50 PCA columns made from the markers, and the field conditions go into LightGBM, which gives a ranking inside each field.">
+
+1. **Genetic score.** Ridge regression reads all 2,425 DNA markers and gives each hybrid one number: how far above or below the field average it should yield. Training rows get their score from a model that did not see their year.
+2. **Yield model.** LightGBM combines that score with weather, soil, location and 50 PCA columns that summarise the markers.
+3. **Tuning.** We ran 30 Optuna trials and kept the settings with the best mean r over 2023 and 2024.
+
+LightGBM builds its trees one after another. Each new tree corrects the errors that are left:
+
+<img src="docs/assets/boosting.gif" width="100%" alt="Animated illustration of gradient boosting. The prediction line fits the points more closely as trees are added, and the remaining errors shrink.">
+
+## Results
+
+<img src="docs/assets/results.svg" width="100%" alt="Mean r inside fields: XGBoost baseline 0.341, LightGBM baseline 0.351, LightGBM with genetic score, tuned, 0.369. The table below has the values for each season.">
+
+| Model | r 2023 | r 2024 | Mean r |
+|---|---:|---:|---:|
+| XGBoost baseline | 0.436 | 0.245 | 0.341 |
+| LightGBM baseline | 0.445 | 0.257 | 0.351 |
+| **LightGBM + genetic score, tuned** | **0.448** | **0.290** | **0.369** |
+
+We scored the 2025 holdout once and got r = 0.429. That run used an earlier 15-trial version of the settings. The final settings were not scored on 2025.
+
+## What we learned
+
+After choosing the final model, we tested more ideas on up to six seasons, 2019 to 2024. Ranges in brackets are 95% intervals over fields.
+
+### Averaging two models helps
+
+The best result comes from averaging two different models:
+
+- **LightGBM with the final settings**, trained on how far each hybrid is above or below its field's average, not on the yield itself.
+- **The ridge regression score**, which uses DNA only.
+
+We put both on the same scale inside each field and take the mean. Over 160 fields, r rises by **0.008 [0.001, 0.014]** against the final model.
+
+<img src="docs/assets/gain.svg" width="100%" alt="Change in r of the averaged model against the final model. 2019: minus 0.005, 2020: minus 0.002, 2021: plus 0.002, 2022: plus 0.034, 2023: minus 0.004, 2024: plus 0.023. 2020, 2022 and 2024 have mostly new hybrids.">
+
+| Mean r | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | All six |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Final model | 0.238 | 0.093 | 0.335 | 0.336 | 0.454 | 0.285 | 0.290 |
+| **Averaged with ridge** | 0.233 | 0.091 | 0.337 | **0.369** | 0.449 | **0.308** | **0.298** |
+
+These runs average three random seeds, so 2023 and 2024 differ slightly from the results table above.
+
+The gain comes from 2022 and 2024. In 2019, 2020 and 2023, r falls slightly. Giving LightGBM 70% of the weight and ridge 30% works about as well or slightly better: +0.010 [0.005, 0.015], with the weight for each season chosen on the other five.
+
+### New hybrids are the hard part
+
+The final model reaches r = 0.43 for hybrids it has seen in earlier seasons. For new hybrids it reaches 0.24 if both parents are known, and 0.13 otherwise. Only 18% of the 2026 rows are hybrids that were grown between 2014 and 2024, so this matters for the competition. In 2020, 2022 and 2024, when most hybrids were new, averaging adds 0.019 [0.009, 0.029].
+
+### What else we tried
+
+| Idea | Change in r | Seasons | Result |
+|---|---:|---|---|
+| Add the genetic score to the first LightGBM model | +0.030 [0.016, 0.044] | 2020 to 2022 | Helps, in the final model |
+| Train on yield minus the field average, without the ridge average | +0.001 [−0.006, 0.007] | 2023, 2024 | No clear gain |
+| Tune LightGBM again, on 2021 and 2022 | −0.005 [−0.012, 0.001] | 2023, 2024 | No gain |
+| Tune XGBoost the same way | +0.011 [0.003, 0.020] | 2023, 2024 | Better than before, but not ahead of LightGBM |
+| Keep 20 DNA summary columns, not 50 | −0.019 [−0.032, −0.006] | 2023, 2024 | Worse |
+| Add the average yield of each parent | −0.003 [−0.008, 0.001] | 2023, 2024 | No gain |
+| Add a drought index (SPEI) | −0.002 [−0.005, 0.000] | 2019 to 2022 | No gain |
+
+Each row compares a model with the same model without the change.
+
+## How we tested it
+
+<img src="docs/assets/validation.svg" width="100%" alt="Validation 1 trains on 2014 to 2022 and scores 2023. Validation 2 trains on 2014 to 2023 and scores 2024. The holdout trains on 2014 to 2024 and scores 2025 once. The submission trains on 2014 to 2025 and predicts 2026.">
+
+Each test trains on past years and predicts a later one, as the competition does. A random split would put the same trials and weather in both training and test data, and the scores would look too good.
+
+## Run it
+
+The notebooks run in Google Colab. The data, models and run outputs are not in this repository. Get the competition files from the [organisers](https://www.maizegxeprediction.org/about/).
+
+| Step | Notebook |
+|---|---|
+| 1. Build the training table | [`00_data_prep.ipynb`](notebooks/00_data_prep.ipynb) |
+| 2. Train and tune the models | [`20_gbdt_baseline_tuning.ipynb`](notebooks/20_gbdt_baseline_tuning.ipynb) |
+| 3. Train the final model and predict 2026 | [`90_final_train_predict.ipynb`](notebooks/90_final_train_predict.ipynb) |
+
+The final settings are in [`configs/final.yaml`](configs/final.yaml), and the shared code is in [`src/g2f`](src/g2f). Team members: see [`CONTRIBUTING.md`](docs/CONTRIBUTING.md) for the Colab token, branches and naming. The [project guide](docs/PROJECT_GUIDE.md) explains the features and terms.
+
+## Team
+
+| Name | Work |
+|---|---|
+| [Muhammad Saif Jamal](https://github.com/mjamalbscs24seecs) | Team lead, final model and submission |
+| [Muhammad Ibrahim](https://github.com/mibrahim2027) and Sana Ur Rehman | **Genetics:** compared ways to give the model DNA information, always scored on an unseen season<br>**Model tuning:** 30 trials each for LightGBM and XGBoost, chosen on 2021 and 2022, checked on 2023 and 2024<br>**Averaging:** LightGBM and ridge combined, tested on six seasons<br>**Fair comparison:** a [script](experiments/audit_eval.py) that scores each recipe by season, with repeated seeds and different sets of fields<br>**Leakage checks:** [tests](tests/test_audit.py) that future yields cannot reach the model and that shuffled yields give no skill |
+| Umer Tahir | Team member |
+| Abbas Raza Zaidi | Team member |
