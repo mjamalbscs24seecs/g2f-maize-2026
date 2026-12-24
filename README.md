@@ -4,7 +4,7 @@
 
 We predict how well corn hybrids will yield in a season the model has never seen, from their DNA and the conditions in the field. This is our team's entry to the [Genomes to Fields 2026 prediction competition](https://www.maizegxeprediction.org/about/).
 
-**Our final model reaches r = 0.369 inside fields**, averaged over the 2023 and 2024 seasons. Our first LightGBM model reached 0.351. Averaging it with a DNA-only model [adds a little more](#what-we-learned), mostly in seasons full of new hybrids. That step is tested but not yet part of the final model.
+**Our final model reaches r = 0.369 inside fields**, averaged over the 2023 and 2024 seasons. Our first LightGBM model reached 0.351. Averaging it with a DNA-only model [adds a little more](#what-we-learned), mostly in seasons full of new hybrids. A stronger DNA model adds more on average. Both steps are tested and have their own prediction files, but the final model stays as it is.
 
 Here r is the correlation between predicted and real yield, calculated inside each field and then averaged over fields. An r of 1 is a perfect match and 0 is no better than chance.
 
@@ -65,6 +65,20 @@ We put both on the same scale inside each field and take the mean. Over 160 fiel
 These runs average three random seeds, so 2023 and 2024 differ slightly from the results table above. The 2019 and 2020 runs use a table that we rebuilt from public data. The other seasons use the official competition table.
 
 The gain comes mostly from 2022 and 2024. In 2019, 2020 and 2023, r falls slightly. Giving LightGBM 70% of the weight and ridge 30% works about as well or slightly better: +0.009 [0.005, 0.014], with the weight for each season chosen on the other five.
+
+### A stronger DNA model helps more, but not in every season
+
+Ridge regression gives every marker its own effect and adds them up. A second DNA model, [`gxe.py`](src/g2f/models/gxe.py), also compares whole DNA patterns, so it can learn that some genes work well only together. It separates what a hybrid does everywhere from what it does in one state, season or field.
+
+We tested it on ten seasons of the official table. 2019 to 2024 are predicted from earlier seasons only. 2014 to 2017 have too little history for that, so there we train on all other seasons, also later ones, and remove hybrids until only about 20% are known, as in 2026. The mixing weight of each season was chosen on the other nine.
+
+| Mean r over fields | 2019 to 2024 | 2020, 2022, 2024: mostly new hybrids | 2014 to 2017, made to look like 2026 |
+|---|---:|---:|---:|
+| Final model | 0.294 | 0.247 | 0.353 |
+| 70% LightGBM, 30% ridge | 0.304 | 0.263 | 0.359 |
+| **LightGBM with the stronger DNA model** | **0.322** | **0.292** | **0.375** |
+
+Against the 70/30 blend it gains 0.018 [0.013, 0.023] over 2019 to 2024. It still failed a rule that we had fixed before the test: no season may lose more than 0.005 against that blend. Nine seasons gained, but 2014 changed by −0.0075 [−0.029, 0.010]. With 24 fields that can be chance, so we kept the model as an extra entry and report the failed rule. We chose its design after seeing 2020 and 2022, so the gain in a new season may be smaller.
 
 ### New hybrids are the hard part
 
