@@ -43,8 +43,12 @@ def load_test(cfg: dict) -> pd.DataFrame:
 
 
 def feature_columns(df: pd.DataFrame, cfg: dict) -> tuple[list[str], list[str]]:
-    """(numeric feature names, categorical feature names) present in df."""
+    """(numeric feature names, categorical feature names) present in df. Config key n_geno_pcs: n keeps only
+    geno_pc_01 to geno_pc_<n> (missing means all PCs)."""
     cats = [c for c in cfg["cat_cols"] if c in df.columns]
     nums = [c for c in df.columns
             if c not in NON_FEATURES and c not in cats and pd.api.types.is_numeric_dtype(df[c])]
+    n_pcs = cfg.get("n_geno_pcs")
+    if n_pcs is not None:
+        nums = [c for c in nums if not (m := re.fullmatch(r"geno_pc_(\d+)", c)) or int(m.group(1)) <= n_pcs]
     return nums, cats

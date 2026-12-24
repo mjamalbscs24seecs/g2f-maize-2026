@@ -1,0 +1,19 @@
+# LightGBM + geno_gv trained on the field-centred target (yield minus the field's mean yield), because the
+# official metric only ranks hybrids inside a field. Parameters: the r-tuned LightGBM of 19 Dec
+# (20261219_lgbm_optuna_r_t31_sa), which were tuned for the absolute target.
+model: lgbm
+target_mode: env_centered     # absolute (default) | env_centered; predictions are Mg/ha in both modes
+params:
+  n_estimators: 900
+  learning_rate: 0.02781230137250614
+  num_leaves: 45
+  min_child_samples: 128
+  subsample: 0.6788330439794685
+  subsample_freq: 1
+  colsample_bytree: 0.8725905246016259
+  reg_lambda: 0.021317953544205237
+  reg_alpha: 0.017633072455559385
+genetic_score:
+  enabled: true
+  alphas: [1, 10, 100, 300, 1000, 3000, 10000, 30000]   # ridge penalty, picked by leave-one-out CV
+  oof_folds: 5          # fit rows get an out-of-fold score from groups of whole years
