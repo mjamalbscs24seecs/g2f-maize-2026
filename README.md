@@ -67,4 +67,4 @@ The final settings are in [`configs/final.yaml`](configs/final.yaml), and the sh
 | [Muhammad Saif Jamal](https://github.com/mjamalbscs24seecs) | Team lead, final model and submission |
 | [Muhammad Ibrahim](https://github.com/mibrahim2027) and Sana Ur Rehman | **Genetics:** compared ways to give the model DNA information, always scored on an unseen season<br>**Model tuning:** 30 trials each for LightGBM and XGBoost, chosen on 2021 and 2022, checked on 2023 and 2024<br>**Fair comparison:** a [script](experiments/audit_eval.py) that scores each recipe by season, with repeated seeds and different sets of fields<br>**Leakage checks:** [tests](tests/test_audit.py) that future yields cannot reach the model and that shuffled yields give no skill |
 | Umer Tahir | Team member |
-| Haris | Team member |
+| Abbas Raza Zaidi | Team member |
