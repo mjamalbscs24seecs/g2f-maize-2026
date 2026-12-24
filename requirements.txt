@@ -1,4 +1,4 @@
-# Colab already has most of these; pins keep everyone's results identical.
+# The package's dependencies: pyproject.toml reads this file. Minimum versions, not exact pins.
 numpy>=1.24
 pandas>=2.0
 pyarrow>=12
