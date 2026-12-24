@@ -30,8 +30,8 @@ The work passes from member to member like a relay. Each member owns one stage, 
 | 1 | SAIF (`sa`) | Registration check, setup, tuning for r, first EvalAI upload | Tue 15 Dec | Tuned baseline in `runs/best/`, everyone set up |
 | 2 | Ibrahim (`ma`) | Genetics: genetic value, parent effects, env-centred target | Wed 16 Dec | genetic features + best run on them |
 | 3 | Abbas (`mb`) | Environment features and gene × environment interactions | Thu 17 Dec | final feature version on Drive |
-| 4 | Sana (`mc`) | Final model tuning and seed averaging | Fri 18 Dec | 2-3 tuned candidate models with saved predictions |
-| 5 | Umer (`md`) | Blend, 2025 holdout check, final recipe, submission dry run | Sat 19 Dec | `configs/final.yaml` + a checked test CSV |
+| 4 | Ibrahim and Sana Ur Rehman (`mc`) | Final model tuning and seed averaging | Fri 18 Dec | 2-3 tuned candidate models with saved predictions |
+| 5 | Ibrahim and Umer (`md`) | Blend, 2025 holdout check, final recipe, submission dry run | Sat 19 Dec | `configs/final.yaml` + a checked test CSV |
 | 1 | SAIF (`sa`) | Final retrain on 2014-2025, submit on EvalAI, tag `v1.0` | Sun 20 Dec | The submission |
 
 Genetics comes before environment features because the competition scores ranking *within* each field: what separates hybrids in the same field is mostly their genetics and how they respond to that field's conditions.
@@ -172,7 +172,7 @@ My stage is Stage 2 (Member 2, initials ma): genetics. The competition metric is
 My stage is Stage 3 (Member 3, initials mb): environment features and G x E. The competition metric is mean within-environment Pearson r, so a field-level feature only helps through interactions with genetics. Starting from main and the current best run, help me (1) build notebooks/10_features_importance.ipynb with permutation importance, SHAP and group ablation logged as runs, (2) remove near-duplicate features (|r| > 0.95), (3) add new feature modules in src/g2f/features/ (flowering-window heat and rain, water deficit, site history from earlier years only, relative planting date), (4) add G x E interaction features (top genetic PCs and geno_gv x top weather features), keeping a group only if within-environment r improves on both 2023 and 2024, (5) write processed/features_v3_train.parquet and features_v3_test.parquet plus docs/feature_changelog.md, set feature_version: v3, and (6) write docs/handoff/3_mb.md. Watch carefully for leakage: no feature may use yields from the year being predicted.
 ```
 
-### Stage 4. Sana, Member 4 (`mc`): final model tuning (Fri 18 Dec)
+### Stage 4. Ibrahim and Sana Ur Rehman, Members 2 and 4 (`mc`): final model tuning (Fri 18 Dec)
 
 **Done (24 Dec, PR #12):** seed averaging (`src/g2f/seed_average.py`), a tuning script (`experiments/stage4_tuning.py`) and notebook 20 section 8. LightGBM and XGBoost had 30 trials each, tuned on 2021 and 2022 and checked on 2023 and 2024. No tuned model beat the untuned centred LightGBM. Tuned XGBoost beat untuned XGBoost by 0.011 (0.003 to 0.020). Averaging centred LightGBM with the marker ridge score gained 0.007 (0.001 to 0.013) over 2019 to 2024, a small and uncertain gain. Details: `docs/handoff/4_mc.md`. The list below is the original plan.
 
@@ -189,7 +189,7 @@ My stage is Stage 3 (Member 3, initials mb): environment features and G x E. The
 My stage is Stage 4 (Member 4, initials mc): final tuning. Using main and the final feature_version, help me tune XGBoost and LightGBM with Optuna maximising mean within-environment r of 2023+2024 (notebook 20 section 4, 30 trials each), retrain the best 2-3 settings with seeds 42, 7 and 2026 and average them, optionally try CatBoost, log every candidate as a run with pred_val.parquet saved, write configs/<model>_tuned.yaml for each, and write docs/handoff/4_mc.md with a results table.
 ```
 
-### Stage 5. Umer, Member 5 (`md`): blend, holdout check, final recipe (Sat 19 Dec)
+### Stage 5. Ibrahim and Umer, Members 2 and 5 (`md`): blend, holdout check, final recipe (Sat 19 Dec)
 
 **Goal:** choose the final recipe honestly and prove the submission file is valid.
 
