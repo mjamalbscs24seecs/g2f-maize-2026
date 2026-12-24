@@ -39,5 +39,5 @@ r = json.load(open("/content/ar/out/base_control.json"))["candidate"]
 print("shuffled", r)
 sys.exit(bool(bad) or abs(r["mean"]) > 0.035)
 PY
-for q in ${1:-1}; do python autoresearch/run_queue.py autoresearch/queue_$q.json $O >> $O/queue.txt 2>&1; done
+for q in "${@:-1}"; do python autoresearch/run_queue.py autoresearch/queue_$q.json $O >> $O/queue.txt 2>&1; done
 stamp ALL_FINISHED

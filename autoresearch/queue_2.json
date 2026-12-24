@@ -1,0 +1,131 @@
+[
+ {
+  "id": "s01",
+  "hypothesis": "g08 and t04 are the same idea and both gained a little. Equal yield spread in both members can pass the limit.",
+  "group": "all",
+  "patch": {
+   "gxe": {
+    "scale": true
+   },
+   "trees": {
+    "scale": true
+   }
+  },
+  "change": "{\"gxe\": {\"scale\": true}, \"trees\": {\"scale\": true}}"
+ },
+ {
+  "id": "s02",
+  "hypothesis": "s01 plus t06: a better loss and a better genetic input act on different parts of LightGBM.",
+  "group": "new_other",
+  "patch": {
+   "gxe": {
+    "scale": true
+   },
+   "trees": {
+    "scale": true,
+    "score": "gxe"
+   }
+  },
+  "change": "{\"gxe\": {\"scale\": true}, \"trees\": {\"scale\": true, \"score\": \"gxe\"}}"
+ },
+ {
+  "id": "n01",
+  "hypothesis": "Fields differ in plot error. Replicate plots measure it, so noisy fields can count less.",
+  "group": "all",
+  "patch": {
+   "gxe": {
+    "replicate_noise": true
+   }
+  },
+  "change": "{\"gxe\": {\"replicate_noise\": true}}"
+ },
+ {
+  "id": "n02",
+  "hypothesis": "Gene combinations act in all fields. Effects of single fields are noisy, so a simpler additive kernel is enough there.",
+  "group": "all",
+  "patch": {
+   "gxe": {
+    "simple_interaction": true
+   }
+  },
+  "change": "{\"gxe\": {\"simple_interaction\": true}}"
+ },
+ {
+  "id": "n03",
+  "hypothesis": "One second parent dominates a season. A separate effect per second parent learns how first parents combine with it.",
+  "group": "new_known_parents",
+  "patch": {
+   "gxe": {
+    "tester": 0.5
+   }
+  },
+  "change": "{\"gxe\": {\"tester\": 0.5}}"
+ },
+ {
+  "id": "n04",
+  "hypothesis": "g03 used weather only. Position, irrigation and planting date also say which fields are alike.",
+  "group": "all",
+  "patch": {
+   "gxe": {
+    "env_prefix": [
+     "wx",
+     "lat",
+     "lon",
+     "irrigated",
+     "plant_doy"
+    ]
+   }
+  },
+  "change": "{\"gxe\": {\"env_prefix\": [\"wx\", \"lat\", \"lon\", \"irrigated\", \"plant_doy\"]}}"
+ },
+ {
+  "id": "c01",
+  "hypothesis": "t01 and t04 are independent small gains of LightGBM.",
+  "group": "new_known_parents",
+  "patch": {
+   "trees": {
+    "scale": true,
+    "half_life": 5
+   }
+  },
+  "change": "{\"trees\": {\"scale\": true, \"half_life\": 5}}"
+ },
+ {
+  "id": "e02",
+  "hypothesis": "The genetic model now handles similar weather, so LightGBM can drop all environment columns.",
+  "group": "new_other",
+  "patch": {
+   "trees": {
+    "drop": [
+     "wx",
+     "ec_",
+     "soil_"
+    ]
+   }
+  },
+  "change": "{\"trees\": {\"drop\": [\"wx\", \"ec_\", \"soil_\"]}}"
+ },
+ {
+  "id": "p02",
+  "hypothesis": "Parameter change 2 of 3: the genetic model improved with g03, so it can take 70% of the blend.",
+  "group": "new_other",
+  "patch": {
+   "weights": {
+    "gxe": 0.7,
+    "trees": 0.3
+   }
+  },
+  "change": "{\"weights\": {\"gxe\": 0.7, \"trees\": 0.3}}"
+ },
+ {
+  "id": "p03",
+  "hypothesis": "Parameter change 3 of 3: a larger share of effects that fields with similar weather have in common.",
+  "group": "all",
+  "patch": {
+   "gxe": {
+    "env_sim": 1.0
+   }
+  },
+  "change": "{\"gxe\": {\"env_sim\": 1.0}}"
+ }
+]
