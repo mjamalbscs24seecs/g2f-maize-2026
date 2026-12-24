@@ -123,8 +123,7 @@ def test_all_commands_on_fake_tables(geno_root, tmp_path, monkeypatch):  # noqa:
     (out / "choice.json").write_text(json.dumps(choice))
     with pytest.raises(SystemExit, match="failed the rule"):
         gb.final(out, tmp_path / "first.csv", 2)
-    (out / "choice.json").write_text(json.dumps({**choice, "passed": True}))
-    gb.final(out, tmp_path / "first.csv", 2)
+    gb.final(out, tmp_path / "first.csv", 2, despite_rule=True)   # an extra file, only on request
     [path] = (geno_root / "submissions").glob("submission_*_gxe.csv")
     sub, detail = pd.read_csv(path), pd.read_parquet(out / "pred_2026.parquet")
     assert sub[["Env", "Hybrid"]].equals(first[["Env", "Hybrid"]])

@@ -223,10 +223,12 @@ def to_yield(env: pd.Series, score: np.ndarray, first: pd.DataFrame) -> np.ndarr
     return level["mean"].to_numpy() + level["std"].to_numpy() * zscore(env, score)
 
 
-def final(out: Path, first: Path, jobs: int) -> None:
+def final(out: Path, first: Path, jobs: int, despite_rule: bool = False) -> None:
     choice = json.loads((out / "choice.json").read_text())
-    if not choice["passed"]:
+    if not choice["passed"] and not despite_rule:
         raise SystemExit("the new blend failed the rule, so there is no file to make")
+    if not choice["passed"]:
+        print("NOTE: the new blend failed the rule. This file is an extra one and does not replace the 70/30 blend.")
     cfg = load_config(CONFIGS[CENTRED], overrides={"params": {"n_jobs": jobs}})
     markers, test, fit = load_markers(), load_test(cfg), final_fit_rows(load_train(cfg), cfg)
     genetic = GxeModel(**SETTINGS[choice["setting"]]).fit(markers, fit).predict(markers, test)
@@ -249,6 +251,7 @@ def main() -> None:
     p.add_argument("--seasons", type=int, nargs="+", choices=SEASONS, default=SEASONS)
     p.add_argument("--settings", choices=["today", "all"], default="all")
     p.add_argument("--jobs", type=int, default=-1)
+    p.add_argument("--despite-rule", action="store_true", help="final: make an extra file although the rule failed")
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     if a.command == "run":
@@ -260,7 +263,7 @@ def main() -> None:
     elif a.first is None:
         p.error("final needs --first")
     else:
-        final(a.out, a.first, a.jobs)
+        final(a.out, a.first, a.jobs, a.despite_rule)
 
 
 if __name__ == "__main__":
