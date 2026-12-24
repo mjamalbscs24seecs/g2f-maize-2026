@@ -3,7 +3,7 @@
 **Deadline:** Sun 20 Dec 2026 · **Lead and submitter:** Member 1 (SAIF) · **Repo:** https://github.com/mjamalbscs24seecs/g2f-maize-2026
 **Data and runs:** Google Drive `MyDrive/G2F_project/` (shared folder) · **Read first:** `docs/PROJECT_GUIDE.md`
 
-**Team (from the proposal):** Muhammad Saif Jamal (Member 1), Muhammad Ibrahim, Umer Tahir, Sana Ur Rehman, Abbas Raza Zaidi. SAIF assigns Members 2-5.
+**Team (from the proposal):** Muhammad Saif Jamal (Member 1), Muhammad Ibrahim, Umer Tahir, Sana Ur Rehman, Abbas Raza Zaidi. Member 2: Ibrahim. Member 3: Abbas. Member 4: Sana. Member 5: Umer.
 
 ## Competition facts this plan follows (checked 15 Dec 2026)
 
@@ -28,10 +28,10 @@ The work passes from member to member like a relay. Each member owns one stage, 
 | # | Member | Stage | Day | Hands over |
 |---|---|---|---|---|
 | 1 | SAIF (`sa`) | Registration check, setup, tuning for r, first EvalAI upload | Tue 15 Dec | Tuned baseline in `runs/best/`, everyone set up |
-| 2 | Member 2 (`ma`) | Genetics: genetic value, parent effects, env-centred target | Wed 16 Dec | genetic features + best run on them |
-| 3 | Member 3 (`mb`) | Environment features and gene × environment interactions | Thu 17 Dec | final feature version on Drive |
-| 4 | Member 4 (`mc`) | Final model tuning and seed averaging | Fri 18 Dec | 2-3 tuned candidate models with saved predictions |
-| 5 | Member 5 (`md`) | Blend, 2025 holdout check, final recipe, submission dry run | Sat 19 Dec | `configs/final.yaml` + a checked test CSV |
+| 2 | Ibrahim (`ma`) | Genetics: genetic value, parent effects, env-centred target | Wed 16 Dec | genetic features + best run on them |
+| 3 | Abbas (`mb`) | Environment features and gene × environment interactions | Thu 17 Dec | final feature version on Drive |
+| 4 | Sana (`mc`) | Final model tuning and seed averaging | Fri 18 Dec | 2-3 tuned candidate models with saved predictions |
+| 5 | Umer (`md`) | Blend, 2025 holdout check, final recipe, submission dry run | Sat 19 Dec | `configs/final.yaml` + a checked test CSV |
 | 1 | SAIF (`sa`) | Final retrain on 2014-2025, submit on EvalAI, tag `v1.0` | Sun 20 Dec | The submission |
 
 Genetics comes before environment features because the competition scores ranking *within* each field: what separates hybrids in the same field is mostly their genetics and how they respond to that field's conditions.
@@ -72,7 +72,7 @@ RULES (must follow)
 7. Shared files (configs/base.yaml, src/g2f/paths.py, splits.py, evaluate.py, config.py) change only after telling SAIF in the team chat.
 
 SETUP STEPS TO WALK ME THROUGH
-a) Accept the GitHub invite. Clone the repo. In the repo: pip install -e . nbstripout pre-commit ; nbstripout --install ; pre-commit install. (If the file pre-commit-config.yaml exists without a dot, rename it to .pre-commit-config.yaml.)
+a) Accept the GitHub invite. Clone the repo. In the repo: pip install -e ".[dev]" ; nbstripout --install ; pre-commit install. (If the file pre-commit-config.yaml exists without a dot, rename it to .pre-commit-config.yaml.)
 b) Add the shared Drive folder G2F_project to My Drive (Organize > Add shortcut).
 c) Create a GitHub fine-grained token: only repo g2f-maize-2026, permission Contents: Read and write. In Colab, key icon > Add new secret named GH_TOKEN, enable Notebook access.
 d) In Colab: File > Open notebook > GitHub tab > mjamalbscs24seecs/g2f-maize-2026 > notebooks/20_gbdt_baseline_tuning.ipynb. Set OWNER to my initials in the first cell. Runtime > T4 GPU. Run the setup cell and sections 1 and 2. XGBoost should give within-environment r about 0.44 (2023) and 0.25 (2024), RMSE about 2.52 and 2.85. Do NOT use Colab "save to GitHub"; use File > Save a copy in Drive.
@@ -131,7 +131,9 @@ After setup works, paste the **task prompt** for your stage (Part 3) into the sa
 My stage is Stage 1 (Member 1, SAIF). Help me: (1) check that our whole team registered for the competition by 14 Dec and our EvalAI team name matches, (2) invite the team and merge the plan and metric-change PR, (3) reset runs/best to 20261212_lgbm_baseline_sa, (4) run Optuna on XGBoost maximising mean within-environment r of 2023+2024 (notebook 20 sections 4-5), (5) build a 2026 submission CSV from the best run, check it with g2f.submission.check_submission and upload it to EvalAI as Public (attempt 1 of 5), and (6) write docs/handoff/1_sa.md.
 ```
 
-### Stage 2. Member 2 (`ma`): genetics (Wed 16 Dec)
+### Stage 2. Ibrahim, Member 2 (`ma`): genetics (Wed 16 Dec)
+
+**Done (24 Dec, PR #11):** field-centred target, limit on the number of genetic PCs, parent effects inside each split, and a comparison script (`experiments/stage2_genetics.py`: six recipes, four years, three seeds). The recipe chosen on 2021 and 2022 gave mean r 0.3700 on 2023 and 2024, against 0.3694 for the team recipe: no gain (difference +0.0006, 95% interval -0.006 to +0.007). `configs/final.yaml` stays. Details: `docs/handoff/2_ma.md`. The list below is the original plan.
 
 **Goal:** raise the competition metric. Within-environment r is only about 0.25 in 2024, and genetics is what separates hybrids grown in the same field. This is the most important stage.
 
@@ -147,7 +149,7 @@ My stage is Stage 1 (Member 1, SAIF). Help me: (1) check that our whole team reg
 My stage is Stage 2 (Member 2, initials ma): genetics. The competition metric is mean within-environment Pearson r, so ranking hybrids inside each field is what matters. Starting from main, help me (1) write src/g2f/models/genomic.py with a MarkerRidge model on the 2,425-marker matrix predicting env-mean-adjusted yield, (2) add a geno_gv genetic-value feature computed inside each split (fit on years before the validation year; for 2026 fit on <=2025) via a pre_fit hook in g2f.models.gbdt.validate, (3) add parent-mean features, (4) try an environment-centred target (yield minus env mean) in GbdtModel, (5) compare 10/20/50 PCs, keeping only what raises within-environment r on both 2023 and 2024, and (6) produce features_v2 / the hook, set feature_version, log runs and write docs/handoff/2_ma.md. No feature may use yields from the year being predicted.
 ```
 
-### Stage 3. Member 3 (`mb`): environment features and gene × environment (Thu 17 Dec)
+### Stage 3. Abbas, Member 3 (`mb`): environment features and gene × environment (Thu 17 Dec)
 
 **Goal:** a cleaner feature set plus interaction features that help rank hybrids *within* a field. Note: a feature that is the same for every hybrid in a field (soil, that field's weather) cannot change the ranking inside it by itself; it only helps through interactions with genetics (G×E). Judge every change by r, not RMSE.
 
@@ -170,7 +172,9 @@ My stage is Stage 2 (Member 2, initials ma): genetics. The competition metric is
 My stage is Stage 3 (Member 3, initials mb): environment features and G x E. The competition metric is mean within-environment Pearson r, so a field-level feature only helps through interactions with genetics. Starting from main and the current best run, help me (1) build notebooks/10_features_importance.ipynb with permutation importance, SHAP and group ablation logged as runs, (2) remove near-duplicate features (|r| > 0.95), (3) add new feature modules in src/g2f/features/ (flowering-window heat and rain, water deficit, site history from earlier years only, relative planting date), (4) add G x E interaction features (top genetic PCs and geno_gv x top weather features), keeping a group only if within-environment r improves on both 2023 and 2024, (5) write processed/features_v3_train.parquet and features_v3_test.parquet plus docs/feature_changelog.md, set feature_version: v3, and (6) write docs/handoff/3_mb.md. Watch carefully for leakage: no feature may use yields from the year being predicted.
 ```
 
-### Stage 4. Member 4 (`mc`): final model tuning (Fri 18 Dec)
+### Stage 4. Sana, Member 4 (`mc`): final model tuning (Fri 18 Dec)
+
+**Done (24 Dec, PR #12):** seed averaging (`src/g2f/seed_average.py`), a tuning script (`experiments/stage4_tuning.py`) and notebook 20 section 8. LightGBM and XGBoost had 30 trials each, tuned on 2021 and 2022 and checked on 2023 and 2024. No tuned model beat the untuned centred LightGBM. Tuned XGBoost beat untuned XGBoost by 0.011 (0.003 to 0.020). Averaging centred LightGBM with the marker ridge score gained 0.007 (0.001 to 0.013) over 2019 to 2024, a small and uncertain gain. Details: `docs/handoff/4_mc.md`. The list below is the original plan.
 
 **Goal:** the strongest single models on the final features, with saved predictions for blending.
 
@@ -185,7 +189,7 @@ My stage is Stage 3 (Member 3, initials mb): environment features and G x E. The
 My stage is Stage 4 (Member 4, initials mc): final tuning. Using main and the final feature_version, help me tune XGBoost and LightGBM with Optuna maximising mean within-environment r of 2023+2024 (notebook 20 section 4, 30 trials each), retrain the best 2-3 settings with seeds 42, 7 and 2026 and average them, optionally try CatBoost, log every candidate as a run with pred_val.parquet saved, write configs/<model>_tuned.yaml for each, and write docs/handoff/4_mc.md with a results table.
 ```
 
-### Stage 5. Member 5 (`md`): blend, holdout check, final recipe (Sat 19 Dec)
+### Stage 5. Umer, Member 5 (`md`): blend, holdout check, final recipe (Sat 19 Dec)
 
 **Goal:** choose the final recipe honestly and prove the submission file is valid.
 

@@ -4,9 +4,10 @@
 ```bash
 git clone https://github.com/mjamalbscs24seecs/g2f-maize-2026.git
 cd g2f-maize-2026
-pip install -e . nbstripout pre-commit
+pip install -e ".[dev]"     # package, its dependencies, pytest and the git hooks
 nbstripout --install        # strips notebook outputs on every commit
 pre-commit install          # blocks big files, formats code
+pytest -q                   # fake data only; one expected failure (xfailed)
 ```
 Colab: create a fine-grained GitHub token (Settings → Developer settings → Fine-grained tokens), repo `g2f-maize-2026` only,
 permission *Contents: read and write*. Save it in Colab Secrets as `GH_TOKEN`. Never paste it into a cell.
