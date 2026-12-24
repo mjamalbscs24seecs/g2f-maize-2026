@@ -53,22 +53,22 @@ The best result comes from averaging two different models:
 - **LightGBM with the final settings**, trained on how far each hybrid is above or below its field's average, not on the yield itself.
 - **The ridge regression score**, which uses DNA only.
 
-We put both on the same scale inside each field and take the mean. Over 160 fields, r rises by **0.008 [0.001, 0.014]** against the final model.
+We put both on the same scale inside each field and take the mean. Over 160 fields, r rises by **0.007 [0.001, 0.013]** against the final model.
 
-<img src="docs/assets/gain.svg" width="100%" alt="Change in r of the averaged model against the final model. 2019: minus 0.005, 2020: minus 0.002, 2021: plus 0.002, 2022: plus 0.034, 2023: minus 0.004, 2024: plus 0.023. 2020, 2022 and 2024 have mostly new hybrids.">
+<img src="docs/assets/gain.svg" width="100%" alt="Change in r of the averaged model against the final model. 2019: minus 0.005, 2020: minus 0.002, 2021: plus 0.006, 2022: plus 0.023, 2023: minus 0.004, 2024: plus 0.023. 2020, 2022 and 2024 have mostly new hybrids.">
 
 | Mean r | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | All six |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Final model | 0.238 | 0.093 | 0.335 | 0.336 | 0.454 | 0.285 | 0.290 |
-| **Averaged with ridge** | 0.233 | 0.091 | 0.337 | **0.369** | 0.449 | **0.308** | **0.298** |
+| Final model | 0.238 | 0.093 | 0.335 | 0.352 | 0.454 | 0.285 | 0.293 |
+| **Averaged with ridge** | 0.233 | 0.091 | 0.341 | **0.374** | 0.449 | **0.308** | **0.299** |
 
-These runs average three random seeds, so 2023 and 2024 differ slightly from the results table above.
+These runs average three random seeds, so 2023 and 2024 differ slightly from the results table above. The 2019 and 2020 runs use a table that we rebuilt from public data. The other seasons use the official competition table.
 
-The gain comes from 2022 and 2024. In 2019, 2020 and 2023, r falls slightly. Giving LightGBM 70% of the weight and ridge 30% works about as well or slightly better: +0.010 [0.005, 0.015], with the weight for each season chosen on the other five.
+The gain comes mostly from 2022 and 2024. In 2019, 2020 and 2023, r falls slightly. Giving LightGBM 70% of the weight and ridge 30% works about as well or slightly better: +0.009 [0.005, 0.014], with the weight for each season chosen on the other five.
 
 ### New hybrids are the hard part
 
-The final model reaches r = 0.43 for hybrids it has seen in earlier seasons. For new hybrids it reaches 0.24 if both parents are known, and 0.13 otherwise. Only 18% of the 2026 rows are hybrids that were grown between 2014 and 2024, so this matters for the competition. In 2020, 2022 and 2024, when most hybrids were new, averaging adds 0.019 [0.009, 0.029].
+The final model reaches r = 0.43 for hybrids it has seen in earlier seasons. For new hybrids it reaches 0.24 if both parents are known, and 0.13 otherwise. Only 18% of the 2026 rows are hybrids that were grown between 2014 and 2024, so this matters for the competition. In 2020, 2022 and 2024, when most hybrids were new, averaging adds 0.015 [0.006, 0.024].
 
 ### What else we tried
 
@@ -82,7 +82,7 @@ The final model reaches r = 0.43 for hybrids it has seen in earlier seasons. For
 | Add the average yield of each parent | −0.003 [−0.008, 0.001] | 2023, 2024 | No gain |
 | Add a drought index (SPEI) | −0.002 [−0.005, 0.000] | 2019 to 2022 | No gain |
 
-Each row compares a model with the same model without the change.
+Each row compares a model with the same model without the change. The first and last rows use the table rebuilt from public data.
 
 ## How we tested it
 
