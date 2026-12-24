@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+from test_smoke import geno_root, root  # noqa: F401  (fixtures)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
 import gxe_blend as gb  # noqa: E402
@@ -91,3 +92,43 @@ def test_report_applies_the_rule(tmp_path, capsys, useful):
     assert choice["passed"] is useful and choice["setting"] == gb.TODAY
     assert choice["share"] >= 0.8 if useful else choice["share"] <= 0.2
     assert ("PASSED" if useful else "FAILED") in capsys.readouterr().out
+
+
+def test_all_commands_on_fake_tables(geno_root, tmp_path, monkeypatch):  # noqa: F811
+    for name in ("train_features", "test_2026_features"):
+        path = geno_root / "processed" / f"{name}.parquet"
+        pd.read_parquet(path).assign(lon=-90.0).to_parquet(path)
+    small = {"params": {"n_estimators": 20, "min_child_samples": 5, "n_jobs": 2}}
+    load_config = gb.load_config
+    monkeypatch.setattr(gb, "load_config", lambda name, overrides: load_config(name, overrides=small))
+    monkeypatch.setattr(gb, "SEEDS", [42])
+    monkeypatch.setattr(gb, "KNOWN_SHARE", 0.5)                  # MarkerRidge needs 10 hybrids, the table has 30
+    out = tmp_path / "out"
+    out.mkdir()
+    gb.run(out, gb.SEASONS, [gb.TODAY, "noise3_state1_distance"])
+    gb.lgbm(out, gb.SEASONS, 2)
+    files = {p.name: p.stat().st_mtime_ns for p in out.glob("*.parquet")}
+    assert len(files) == len(gb.SEASONS) * (1 + 2 + 2)
+    gb.run(out, gb.SEASONS, [gb.TODAY])                          # finished files are skipped
+    gb.lgbm(out, gb.SEASONS, 2)
+    assert files == {p.name: p.stat().st_mtime_ns for p in out.glob("*.parquet")}
+    gb.report(out, out)
+
+    test = pd.read_parquet(geno_root / "processed" / "test_2026_features.parquet")
+    first = test[["Env", "Hybrid"]].assign(Yield_Mg_ha=np.random.default_rng(0).normal(10, 1, len(test)))
+    first.to_csv(tmp_path / "first.csv", index=False)
+    (geno_root / "raw").mkdir()
+    first.assign(Yield_Mg_ha=np.nan).to_csv(geno_root / "raw" / "1_Submission_Template_2026.csv", index=False)
+    choice = {"setting": gb.TODAY, "share": 0.7, "passed": False}
+    (out / "choice.json").write_text(json.dumps(choice))
+    with pytest.raises(SystemExit, match="failed the rule"):
+        gb.final(out, tmp_path / "first.csv", 2)
+    (out / "choice.json").write_text(json.dumps({**choice, "passed": True}))
+    gb.final(out, tmp_path / "first.csv", 2)
+    [path] = (geno_root / "submissions").glob("submission_*_gxe.csv")
+    sub, detail = pd.read_csv(path), pd.read_parquet(out / "pred_2026.parquet")
+    assert sub[["Env", "Hybrid"]].equals(first[["Env", "Hybrid"]])
+    level = pd.concat([d.groupby("Env")["Yield_Mg_ha"].agg(["mean", "std"]) for d in (sub, first)], axis=1)
+    np.testing.assert_allclose(level.iloc[:, :2], level.iloc[:, 2:], rtol=1e-6)
+    r = sub.assign(blend=detail["blend"]).groupby("Env")[["Yield_Mg_ha", "blend"]].apply(lambda g: g.corr().iloc[0, 1])
+    np.testing.assert_allclose(r, 1, atol=1e-9)
