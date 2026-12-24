@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 from autoresearch.lib import members
-from autoresearch.lib.plots import adjusted_target
+from autoresearch.lib.plots import adjusted_target, plot_variance
 from g2f.blend import field_z
 
 GXE = {"noise": 6.0, "state": 0.5, "season": 0.25, "field": 1.0, "link": "state"}
@@ -37,6 +37,8 @@ def fit_predict(fit, val_x, aux, cfg, seed):
     r, env = cfg["recipe"], val_x["env"].to_numpy()
     if r.get("adjust"):
         fit = adjusted_target(fit, aux, cfg["target"], **(r["adjust"] if isinstance(r["adjust"], dict) else {}))
+    if r["gxe"].get("replicate_noise"):
+        fit = plot_variance(fit, aux, cfg["target"])
     z = {}
     for name in r["weights"]:
         if name == "gxe":

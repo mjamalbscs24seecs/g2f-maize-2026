@@ -15,6 +15,7 @@ def _narrow(df, options):
     """Only the columns that the genetic model reads, so that the cache does not depend on others."""
     prefix = tuple(options.get("env_prefix", ("wx",))) if options.get("env_sim") else ()
     more = ["lat", "lon"] if options.get("link") == "distance" else []
+    more += ["plot_var"] if options.get("replicate_noise") else []
     return df[[c for c in df.columns if c in KEEP + more or (prefix and c.startswith(prefix))]].reset_index(drop=True)
 
 
@@ -32,7 +33,7 @@ def gxe_out_of_fold(fit, new, options, folds=5):
     out = np.full(len(fit), np.nan)
     for years in np.array_split(np.sort(fit["year"].unique()), folds):
         held = fit["year"].isin(years).to_numpy()
-        out[held] = gxe(fit[~held], fit[held].drop(columns=["yield_mg_ha", "n_plots"]), options)
+        out[held] = gxe(fit[~held], fit[held].drop(columns=["yield_mg_ha", "n_plots", "plot_var"], errors="ignore"), options)
     return out, gxe(fit, new, options)
 
 
@@ -98,7 +99,7 @@ class Trees(GbdtModel):
         from g2f.data import feature_columns
         nums, cats = feature_columns(df, self.cfg)
         drop = tuple(self.o.get("drop", ()))
-        nums = [c for c in nums if c != "gxe_oof" and not (drop and c.startswith(drop))]
+        nums = [c for c in nums if c not in ("gxe_oof", "plot_var") and not (drop and c.startswith(drop))]
         return nums, cats
 
     def _plain(self, x):
@@ -137,6 +138,7 @@ def trees(fit, new, cfg, options, gxe_options, seed):
             g = f.groupby("env")[cols]
             f[[f"{c}_rel" for c in cols]] = (f[cols] - g.transform("mean")).to_numpy()
             f["geno_rank"] = f.groupby("env")[cols[0]].rank(pct=True)
+    fit = fit.drop(columns="plot_var", errors="ignore")                # only the genetic model reads it
     keep = {k: cfg[k] for k in ("model", "params", "target", "cat_cols", "genetic_score")}
     fit, new = fit.reset_index(drop=True), new.reset_index(drop=True)
     out = cached(_trees, [fit, new], {**options, "cfg": keep}, seed)

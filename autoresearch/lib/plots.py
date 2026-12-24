@@ -34,3 +34,12 @@ def adjusted_target(fit: pd.DataFrame, plots: pd.DataFrame, target: str, shrink=
     index = pd.MultiIndex.from_arrays([fit["env"].astype(str), fit["hybrid"].astype(str)])
     new = clean.reindex(index).to_numpy()
     return fit.assign(**{target: np.where(np.isfinite(new), new, fit[target].to_numpy(float))})
+
+
+def plot_variance(fit: pd.DataFrame, plots: pd.DataFrame, target: str) -> pd.DataFrame:
+    """Adds plot_var: variance between plots of the same hybrid, pooled per field. Missing without replicates."""
+    p = plots.rename(columns=str.lower).dropna(subset=[target])
+    g = p.groupby([p["env"].astype(str), p["hybrid"].astype(str)])[target]
+    s = pd.DataFrame({"ss": g.var() * (g.size() - 1), "df": g.size() - 1}).groupby(level=0).sum()
+    v = (s["ss"] / s["df"].where(s["df"] >= 20)).rename("plot_var")
+    return fit.assign(plot_var=fit["env"].astype(str).map(v).to_numpy(float))
