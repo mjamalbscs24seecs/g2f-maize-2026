@@ -1,6 +1,5 @@
 # ---- data and big files live on Google Drive, never in git ----
 data/
-runs/
 processed/
 submissions/
 *.parquet
@@ -16,6 +15,13 @@ submissions/
 *.pt
 *.csv
 !configs/*.csv
+# ---- saved validation runs are kept in git; everything below stays private ----
+!runs/**
+runs/colab/out_gxe/
+runs/final/raw/
+runs/final/submissions/
+runs/final/processed/*.parquet
+runs/**/*.zip
 # ---- python / jupyter ----
 __pycache__/
 *.py[cod]

@@ -1,0 +1,251 @@
+nohup: ignoring input
+genetics: 117427 rows 2014-2024, 50 numeric features (not genetic: 0) + ['site', 'state', 'treatment', 'prev_crop']
+2023: to do ['xgb_centred']
+geno_gv: ridge alpha 1000 on 4938 hybrids (fit years 2014-2022, 5 OOF folds) | coverage fit 99%, predicted 99%
+  xgb_centred 2023: r 0.4270 (44s)
+2024: to do ['xgb_centred']
+geno_gv: ridge alpha 3000 on 4938 hybrids (fit years 2014-2023, 5 OOF folds) | coverage fit 99%, predicted 100%
+  xgb_centred 2024: r 0.2525 (52s)
+
+Features genetics, seeds [42, 7, 2026], trials {'lgbm_tuned': 30, 'xgb_tuned': 30}
+
+Within-env r (RMSE is a diagnostic; the ridge score is not on the yield scale)
+               r_2023  r_2024  r_mean  n_env_2023  n_env_2024  rmse_2023  rmse_2024
+lgbm_tuned     0.4273  0.2865  0.3569          27          22     2.4407     2.8437
+xgb_tuned      0.4318  0.2895  0.3607          27          22     2.4307     2.8189
+lgbm_centred   0.4252  0.2860  0.3556          27          22     2.4333     2.8645
+xgb_centred    0.4270  0.2525  0.3398          27          22     2.4204     2.8584
+lgbm_absolute  0.4090  0.2562  0.3326          27          22     2.6381     3.0464
+ridge          0.4214  0.2995  0.3605          27          22        NaN        NaN
+
+Paired difference from lgbm_centred (untuned), 95% bootstrap interval of the mean
+               d_2023  d_2024  d_mean     low    high  n_env  passes
+lgbm_tuned     0.0021  0.0005  0.0013 -0.0097  0.0115     49    True
+xgb_tuned      0.0066  0.0035  0.0051 -0.0063  0.0165     49    True
+xgb_centred    0.0018 -0.0335 -0.0158 -0.0242 -0.0072     49   False
+lgbm_absolute -0.0162 -0.0298 -0.0230 -0.0443  0.0004     49   False
+ridge         -0.0038  0.0135  0.0049 -0.0216  0.0339     49    True
+
+Did tuning help? Tuned minus the same model untuned
+            d_2023  d_2024  d_mean     low    high  n_env  passes
+lgbm_tuned  0.0021  0.0005  0.0013 -0.0097  0.0115     49    True
+xgb_tuned   0.0048  0.0370  0.0209  0.0068  0.0330     49    True
+
+passes = mean rises and neither year falls by more than 0.005
+DONE_S4_GEN
+72 fits, 0 already done | genetics features, 117903 rows, 8 threads
+geno_gv: ridge alpha 1000 on 4426 hybrids (fit years 2014-2020, 5 OOF folds) | coverage fit 99%, predicted 100%
+[18:05:46] 1/72 absolute_pc50 2021 seed 42: r 0.2875 (17s)
+[18:05:58] 2/72 absolute_pc50 2021 seed 7: r 0.2905 (12s)
+[18:06:07] 3/72 absolute_pc50 2021 seed 2026: r 0.2903 (9s)
+[18:06:18] 4/72 centred_pc50 2021 seed 42: r 0.3190 (11s)
+[18:06:30] 5/72 centred_pc50 2021 seed 7: r 0.3209 (12s)
+[18:06:41] 6/72 centred_pc50 2021 seed 2026: r 0.3238 (12s)
+[18:06:49] 7/72 centred_pc20 2021 seed 42: r 0.3028 (7s)
+[18:06:54] 8/72 centred_pc20 2021 seed 7: r 0.3045 (5s)
+[18:07:03] 9/72 centred_pc20 2021 seed 2026: r 0.3124 (9s)
+[18:07:07] 10/72 centred_pc10 2021 seed 42: r 0.2935 (4s)
+[18:07:11] 11/72 centred_pc10 2021 seed 7: r 0.2949 (4s)
+[18:07:18] 12/72 centred_pc10 2021 seed 2026: r 0.2927 (7s)
+[18:07:21] 13/72 centred_pc0 2021 seed 42: r 0.2229 (3s)
+[18:07:24] 14/72 centred_pc0 2021 seed 7: r 0.2229 (3s)
+[18:07:30] 15/72 centred_pc0 2021 seed 2026: r 0.2284 (6s)
+[18:07:45] 16/72 centred_pc50_parents 2021 seed 42: r 0.3118 (15s)
+[18:07:57] 17/72 centred_pc50_parents 2021 seed 7: r 0.3159 (12s)
+[18:08:09] 18/72 centred_pc50_parents 2021 seed 2026: r 0.3147 (12s)
+geno_gv: ridge alpha 1000 on 4433 hybrids (fit years 2014-2021, 5 OOF folds) | coverage fit 99%, predicted 100%
+[18:08:31] 19/72 absolute_pc50 2022 seed 42: r 0.2749 (10s)
+[18:08:43] 20/72 absolute_pc50 2022 seed 7: r 0.2985 (12s)
+[18:08:55] 21/72 absolute_pc50 2022 seed 2026: r 0.3009 (13s)
+[18:09:08] 22/72 centred_pc50 2022 seed 42: r 0.3390 (12s)
+[18:09:20] 23/72 centred_pc50 2022 seed 7: r 0.3432 (12s)
+[18:09:32] 24/72 centred_pc50 2022 seed 2026: r 0.3250 (12s)
+[18:09:41] 25/72 centred_pc20 2022 seed 42: r 0.3502 (8s)
+[18:09:46] 26/72 centred_pc20 2022 seed 7: r 0.3527 (6s)
+[18:09:55] 27/72 centred_pc20 2022 seed 2026: r 0.3546 (8s)
+[18:10:00] 28/72 centred_pc10 2022 seed 42: r 0.2945 (5s)
+[18:10:07] 29/72 centred_pc10 2022 seed 7: r 0.3116 (8s)
+[18:10:12] 30/72 centred_pc10 2022 seed 2026: r 0.2986 (5s)
+[18:10:16] 31/72 centred_pc0 2022 seed 42: r 0.2917 (4s)
+[18:10:21] 32/72 centred_pc0 2022 seed 7: r 0.2913 (5s)
+[18:10:24] 33/72 centred_pc0 2022 seed 2026: r 0.2935 (3s)
+[18:10:37] 34/72 centred_pc50_parents 2022 seed 42: r 0.2953 (13s)
+[18:10:50] 35/72 centred_pc50_parents 2022 seed 7: r 0.2911 (13s)
+[18:11:03] 36/72 centred_pc50_parents 2022 seed 2026: r 0.3041 (13s)
+geno_gv: ridge alpha 1000 on 4938 hybrids (fit years 2014-2022, 5 OOF folds) | coverage fit 99%, predicted 100%
+[18:11:29] 37/72 absolute_pc50 2023 seed 42: r 0.4126 (13s)
+[18:11:42] 38/72 absolute_pc50 2023 seed 7: r 0.4095 (13s)
+[18:11:55] 39/72 absolute_pc50 2023 seed 2026: r 0.4093 (13s)
+[18:12:09] 40/72 centred_pc50 2023 seed 42: r 0.4357 (13s)
+[18:12:22] 41/72 centred_pc50 2023 seed 7: r 0.4340 (13s)
+[18:12:35] 42/72 centred_pc50 2023 seed 2026: r 0.4387 (13s)
+[18:12:42] 43/72 centred_pc20 2023 seed 42: r 0.4276 (8s)
+[18:12:49] 44/72 centred_pc20 2023 seed 7: r 0.4236 (6s)
+[18:12:57] 45/72 centred_pc20 2023 seed 2026: r 0.4266 (9s)
+[18:13:02] 46/72 centred_pc10 2023 seed 42: r 0.4201 (5s)
+[18:13:07] 47/72 centred_pc10 2023 seed 7: r 0.4176 (5s)
+[18:13:13] 48/72 centred_pc10 2023 seed 2026: r 0.4225 (7s)
+[18:13:17] 49/72 centred_pc0 2023 seed 42: r 0.3345 (3s)
+[18:13:23] 50/72 centred_pc0 2023 seed 7: r 0.3318 (6s)
+[18:13:27] 51/72 centred_pc0 2023 seed 2026: r 0.3345 (3s)
+[18:13:40] 52/72 centred_pc50_parents 2023 seed 42: r 0.4287 (13s)
+[18:13:53] 53/72 centred_pc50_parents 2023 seed 7: r 0.4303 (13s)
+[18:14:07] 54/72 centred_pc50_parents 2023 seed 2026: r 0.4284 (14s)
+geno_gv: ridge alpha 3000 on 4941 hybrids (fit years 2014-2023, 5 OOF folds) | coverage fit 99%, predicted 97%
+[18:14:34] 55/72 absolute_pc50 2024 seed 42: r 0.2364 (14s)
+[18:14:48] 56/72 absolute_pc50 2024 seed 7: r 0.2322 (14s)
+[18:15:02] 57/72 absolute_pc50 2024 seed 2026: r 0.2252 (14s)
+[18:15:16] 58/72 centred_pc50 2024 seed 42: r 0.2649 (14s)
+[18:15:29] 59/72 centred_pc50 2024 seed 7: r 0.2610 (14s)
+[18:15:43] 60/72 centred_pc50 2024 seed 2026: r 0.2526 (14s)
+[18:15:52] 61/72 centred_pc20 2024 seed 42: r 0.2221 (9s)
+[18:16:01] 62/72 centred_pc20 2024 seed 7: r 0.2264 (9s)
+[18:16:07] 63/72 centred_pc20 2024 seed 2026: r 0.2158 (6s)
+[18:16:15] 64/72 centred_pc10 2024 seed 42: r 0.2854 (8s)
+[18:16:20] 65/72 centred_pc10 2024 seed 7: r 0.2831 (5s)
+[18:16:28] 66/72 centred_pc10 2024 seed 2026: r 0.2926 (8s)
+[18:16:32] 67/72 centred_pc0 2024 seed 42: r 0.2450 (4s)
+[18:16:35] 68/72 centred_pc0 2024 seed 7: r 0.2419 (4s)
+[18:16:41] 69/72 centred_pc0 2024 seed 2026: r 0.2436 (6s)
+[18:16:56] 70/72 centred_pc50_parents 2024 seed 42: r 0.2555 (14s)
+[18:17:10] 71/72 centred_pc50_parents 2024 seed 7: r 0.2289 (14s)
+[18:17:24] 72/72 centred_pc50_parents 2024 seed 2026: r 0.2471 (14s)
+run finished
+genetics features, predictions averaged over seeds [7, 42, 2026]
+
+Mean within-environment r
+year                   2021   2022   2023   2024
+absolute_pc50        0.2935 0.2983 0.4123 0.2355
+centred_pc50         0.3255 0.3425 0.4382 0.2638
+centred_pc20         0.3110 0.3575 0.4279 0.2240
+centred_pc10         0.2983 0.3064 0.4220 0.2900
+centred_pc0          0.2258 0.2930 0.3343 0.2440
+centred_pc50_parents 0.3185 0.3046 0.4318 0.2483
+
+Environments scored (all = 2021: 27, 2022: 28, 2023: 27, 2024: 25)
+year                  2021  2022  2023  2024
+absolute_pc50           27    28    27    25
+centred_pc50            27    28    27    25
+centred_pc20            27    28    27    25
+centred_pc10            27    28    27    25
+centred_pc0             27    28    27    25
+centred_pc50_parents    27    28    27    25
+
+Choice on [2021, 2022] only (mean r)
+centred_pc20           0.3342
+centred_pc50           0.3340
+centred_pc50_parents   0.3116
+centred_pc10           0.3024
+absolute_pc50          0.2959
+centred_pc0            0.2594
+chosen: centred_pc20
+
+Paired differences on [2023, 2024] (95% bootstrap interval over environments)
+  centred_pc50 - absolute_pc50: +0.0271 (+0.0070 to +0.0489), 2023 +0.0259, 2024 +0.0283, 52 of 52 environments | rule PASS
+  centred_pc20 - absolute_pc50: +0.0021 (-0.0234 to +0.0300), 2023 +0.0156, 2024 -0.0115, 52 of 52 environments | rule FAIL <- chosen
+  centred_pc10 - absolute_pc50: +0.0321 (+0.0074 to +0.0609), 2023 +0.0097, 2024 +0.0545, 52 of 52 environments | rule PASS
+  centred_pc0 - absolute_pc50: -0.0347 (-0.0672 to +0.0011), 2023 -0.0780, 2024 +0.0086, 52 of 52 environments | rule FAIL
+  centred_pc50_parents - absolute_pc50: +0.0162 (-0.0031 to +0.0366), 2023 +0.0195, 2024 +0.0129, 52 of 52 environments | rule PASS
+  absolute_pc50 - centred_pc50: -0.0271 (-0.0489 to -0.0070), 2023 -0.0259, 2024 -0.0283, 52 of 52 environments | rule FAIL
+  centred_pc20 - centred_pc50: -0.0251 (-0.0383 to -0.0114), 2023 -0.0103, 2024 -0.0398, 52 of 52 environments | rule FAIL <- chosen
+  centred_pc10 - centred_pc50: +0.0050 (-0.0088 to +0.0196), 2023 -0.0162, 2024 +0.0262, 52 of 52 environments | rule FAIL
+  centred_pc0 - centred_pc50: -0.0619 (-0.0867 to -0.0367), 2023 -0.1039, 2024 -0.0198, 52 of 52 environments | rule FAIL
+  centred_pc50_parents - centred_pc50: -0.0110 (-0.0183 to -0.0039), 2023 -0.0064, 2024 -0.0155, 52 of 52 environments | rule FAIL
+
+Verdict: centred_pc20 fails the promotion rule against absolute_pc50
+DONE_S2_genetics
+72 fits, 0 already done | full features, 117903 rows, 8 threads
+geno_gv: ridge alpha 1000 on 4426 hybrids (fit years 2014-2020, 5 OOF folds) | coverage fit 99%, predicted 100%
+[18:18:40] 1/72 absolute_pc50 2021 seed 42: r 0.3310 (58s)
+[18:19:22] 2/72 absolute_pc50 2021 seed 7: r 0.3312 (42s)
+[18:20:04] 3/72 absolute_pc50 2021 seed 2026: r 0.3207 (42s)
+[18:23:39] 4/72 centred_pc50 2021 seed 42: r 0.3328 (215s)
+nohup: ignoring input
+full features, predictions averaged over seeds [7, 42, 2026]
+
+Mean within-environment r
+year                   2021   2022   2023   2024
+absolute_pc50        0.3346 0.3515 0.4535 0.2852
+centred_pc50         0.3409 0.3609 0.4532 0.2868
+centred_pc20         0.3275 0.3604 0.4474 0.2545
+centred_pc10         0.3151 0.3399 0.4430 0.3055
+centred_pc0          0.2659 0.3187 0.3901 0.2674
+centred_pc50_parents 0.3316 0.3155 0.4523 0.2813
+
+Environments scored (all = 2021: 27, 2022: 28, 2023: 27, 2024: 25)
+year                  2021  2022  2023  2024
+absolute_pc50           27    28    27    25
+centred_pc50            27    28    27    25
+centred_pc20            27    28    27    25
+centred_pc10            27    28    27    25
+centred_pc0             27    28    27    25
+centred_pc50_parents    27    28    27    25
+
+Choice on [2021, 2022] only (mean r)
+centred_pc50           0.3509
+centred_pc20           0.3439
+absolute_pc50          0.3431
+centred_pc10           0.3275
+centred_pc50_parents   0.3235
+centred_pc0            0.2923
+chosen: centred_pc50
+
+Paired differences on [2023, 2024] (95% bootstrap interval over environments)
+  centred_pc50 - absolute_pc50: +0.0006 (-0.0059 to +0.0073), 2023 -0.0003, 2024 +0.0016, 52 of 52 environments | rule PASS <- chosen
+  centred_pc20 - absolute_pc50: -0.0184 (-0.0322 to -0.0046), 2023 -0.0062, 2024 -0.0307, 52 of 52 environments | rule FAIL
+  centred_pc10 - absolute_pc50: +0.0049 (-0.0090 to +0.0197), 2023 -0.0105, 2024 +0.0203, 52 of 52 environments | rule FAIL
+  centred_pc0 - absolute_pc50: -0.0407 (-0.0564 to -0.0242), 2023 -0.0635, 2024 -0.0178, 52 of 52 environments | rule FAIL
+  centred_pc50_parents - absolute_pc50: -0.0025 (-0.0099 to +0.0044), 2023 -0.0012, 2024 -0.0039, 52 of 52 environments | rule FAIL
+  absolute_pc50 - centred_pc50: -0.0006 (-0.0073 to +0.0059), 2023 +0.0003, 2024 -0.0016, 52 of 52 environments | rule FAIL
+  centred_pc20 - centred_pc50: -0.0191 (-0.0318 to -0.0055), 2023 -0.0058, 2024 -0.0323, 52 of 52 environments | rule FAIL
+  centred_pc10 - centred_pc50: +0.0042 (-0.0079 to +0.0178), 2023 -0.0102, 2024 +0.0187, 52 of 52 environments | rule FAIL
+  centred_pc0 - centred_pc50: -0.0413 (-0.0572 to -0.0243), 2023 -0.0631, 2024 -0.0194, 52 of 52 environments | rule FAIL
+  centred_pc50_parents - centred_pc50: -0.0032 (-0.0079 to +0.0013), 2023 -0.0009, 2024 -0.0055, 52 of 52 environments | rule FAIL
+
+Verdict: centred_pc50 passes the promotion rule against absolute_pc50
+DONE_S2_full
+full: 117903 rows 2014-2024, 315 numeric features (not genetic: 265) + ['site', 'state', 'treatment', 'prev_crop']
+2023: to do ['lgbm_tuned', 'xgb_tuned', 'lgbm_centred', 'xgb_centred', 'lgbm_absolute', 'ridge']
+geno_gv: ridge alpha 1000 on 4938 hybrids (fit years 2014-2022, 5 OOF folds) | coverage fit 99%, predicted 100%
+  lgbm_tuned 2023: r 0.4465 (59s)
+  xgb_tuned 2023: r 0.4491 (143s)
+  lgbm_centred 2023: r 0.4532 (165s)
+  xgb_centred 2023: r 0.4348 (162s)
+  lgbm_absolute 2023: r 0.4535 (157s)
+  ridge 2023: r 0.4216 (0s)
+2024: to do ['lgbm_tuned', 'xgb_tuned', 'lgbm_centred', 'xgb_centred', 'lgbm_absolute', 'ridge']
+geno_gv: ridge alpha 3000 on 4941 hybrids (fit years 2014-2023, 5 OOF folds) | coverage fit 99%, predicted 97%
+  lgbm_tuned 2024: r 0.2834 (60s)
+  xgb_tuned 2024: r 0.2832 (152s)
+  lgbm_centred 2024: r 0.2868 (185s)
+  xgb_centred 2024: r 0.2748 (178s)
+  lgbm_absolute 2024: r 0.2852 (192s)
+  ridge 2024: r 0.2909 (0s)
+
+Features full, seeds [42, 7, 2026], trials {'lgbm_tuned': 30, 'xgb_tuned': 30}
+
+Within-env r (RMSE is a diagnostic; the ridge score is not on the yield scale)
+               r_2023  r_2024  r_mean  n_env_2023  n_env_2024  rmse_2023  rmse_2024
+lgbm_tuned     0.4465  0.2834  0.3649          27          25     2.4726     2.8921
+xgb_tuned      0.4491  0.2832  0.3661          27          25     2.4894     2.8777
+lgbm_centred   0.4532  0.2868  0.3700          27          25     2.4495     2.9354
+xgb_centred    0.4348  0.2748  0.3548          27          25     2.4727     2.8883
+lgbm_absolute  0.4535  0.2852  0.3694          27          25     2.5048     2.7509
+ridge          0.4216  0.2909  0.3563          27          25        NaN        NaN
+
+Paired difference from lgbm_centred (untuned), 95% bootstrap interval of the mean
+               d_2023  d_2024  d_mean     low    high  n_env  passes
+lgbm_tuned    -0.0067 -0.0034 -0.0051 -0.0122  0.0014     52   False
+xgb_tuned     -0.0041 -0.0036 -0.0038 -0.0097  0.0016     52   False
+xgb_centred   -0.0184 -0.0120 -0.0152 -0.0237 -0.0071     52   False
+lgbm_absolute  0.0003 -0.0016 -0.0006 -0.0076  0.0059     52   False
+ridge         -0.0316  0.0042 -0.0137 -0.0300  0.0027     52   False
+
+Did tuning help? Tuned minus the same model untuned
+            d_2023  d_2024  d_mean     low    high  n_env  passes
+lgbm_tuned -0.0067 -0.0034 -0.0051 -0.0122  0.0014     52   False
+xgb_tuned   0.0143  0.0084  0.0114  0.0030  0.0197     52    True
+
+passes = mean rises and neither year falls by more than 0.005
+DONE_S4_FULL
+ALL_FINISHED

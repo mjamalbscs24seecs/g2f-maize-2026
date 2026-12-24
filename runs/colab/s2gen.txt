@@ -1,0 +1,42 @@
+genetics features, predictions averaged over seeds [7, 42, 2026]
+
+Mean within-environment r
+year                   2021   2022   2023   2024
+absolute_pc50        0.2935 0.2983 0.4123 0.2355
+centred_pc50         0.3255 0.3425 0.4382 0.2638
+centred_pc20         0.3110 0.3575 0.4279 0.2240
+centred_pc10         0.2983 0.3064 0.4220 0.2900
+centred_pc0          0.2258 0.2930 0.3343 0.2440
+centred_pc50_parents 0.3185 0.3046 0.4318 0.2483
+
+Environments scored (all = 2021: 27, 2022: 28, 2023: 27, 2024: 25)
+year                  2021  2022  2023  2024
+absolute_pc50           27    28    27    25
+centred_pc50            27    28    27    25
+centred_pc20            27    28    27    25
+centred_pc10            27    28    27    25
+centred_pc0             27    28    27    25
+centred_pc50_parents    27    28    27    25
+
+Choice on [2021, 2022] only (mean r)
+centred_pc20           0.3342
+centred_pc50           0.3340
+centred_pc50_parents   0.3116
+centred_pc10           0.3024
+absolute_pc50          0.2959
+centred_pc0            0.2594
+chosen: centred_pc20
+
+Paired differences on [2023, 2024] (95% bootstrap interval over environments)
+  centred_pc50 - absolute_pc50: +0.0271 (+0.0070 to +0.0489), 2023 +0.0259, 2024 +0.0283, 52 of 52 environments | rule PASS
+  centred_pc20 - absolute_pc50: +0.0021 (-0.0234 to +0.0300), 2023 +0.0156, 2024 -0.0115, 52 of 52 environments | rule FAIL <- chosen
+  centred_pc10 - absolute_pc50: +0.0321 (+0.0074 to +0.0609), 2023 +0.0097, 2024 +0.0545, 52 of 52 environments | rule PASS
+  centred_pc0 - absolute_pc50: -0.0347 (-0.0672 to +0.0011), 2023 -0.0780, 2024 +0.0086, 52 of 52 environments | rule FAIL
+  centred_pc50_parents - absolute_pc50: +0.0162 (-0.0031 to +0.0366), 2023 +0.0195, 2024 +0.0129, 52 of 52 environments | rule PASS
+  absolute_pc50 - centred_pc50: -0.0271 (-0.0489 to -0.0070), 2023 -0.0259, 2024 -0.0283, 52 of 52 environments | rule FAIL
+  centred_pc20 - centred_pc50: -0.0251 (-0.0383 to -0.0114), 2023 -0.0103, 2024 -0.0398, 52 of 52 environments | rule FAIL <- chosen
+  centred_pc10 - centred_pc50: +0.0050 (-0.0088 to +0.0196), 2023 -0.0162, 2024 +0.0262, 52 of 52 environments | rule FAIL
+  centred_pc0 - centred_pc50: -0.0619 (-0.0867 to -0.0367), 2023 -0.1039, 2024 -0.0198, 52 of 52 environments | rule FAIL
+  centred_pc50_parents - centred_pc50: -0.0110 (-0.0183 to -0.0039), 2023 -0.0064, 2024 -0.0155, 52 of 52 environments | rule FAIL
+
+Verdict: centred_pc20 fails the promotion rule against absolute_pc50

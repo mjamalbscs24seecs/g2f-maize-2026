@@ -1,0 +1,36 @@
+{
+  "settings": {
+    "features": "full",
+    "seeds": [
+      42,
+      7,
+      2026
+    ],
+    "recipe": {
+      "model": "xgb",
+      "target_mode": "env_centered",
+      "params": {
+        "n_estimators": 600,
+        "learning_rate": 0.05,
+        "max_depth": 7,
+        "subsample": 0.8,
+        "colsample_bytree": 0.5
+      },
+      "genetic_score": {
+        "enabled": true,
+        "alphas": [
+          1,
+          10,
+          100,
+          300,
+          1000,
+          3000,
+          10000,
+          30000
+        ],
+        "oof_folds": 5
+      }
+    }
+  },
+  "trials": null
+}

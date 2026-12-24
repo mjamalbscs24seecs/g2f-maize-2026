@@ -1,0 +1,40 @@
+{
+  "settings": {
+    "features": "full",
+    "seeds": [
+      42,
+      7,
+      2026
+    ],
+    "recipe": {
+      "model": "lgbm",
+      "target_mode": "env_centered",
+      "params": {
+        "n_estimators": 600,
+        "learning_rate": 0.03822726574649208,
+        "num_leaves": 16,
+        "min_child_samples": 220,
+        "subsample": 0.6293899908000085,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.6637655990477873,
+        "reg_lambda": 0.029155533757373397,
+        "reg_alpha": 0.12030178871154672
+      },
+      "genetic_score": {
+        "enabled": true,
+        "alphas": [
+          1,
+          10,
+          100,
+          300,
+          1000,
+          3000,
+          10000,
+          30000
+        ],
+        "oof_folds": 5
+      }
+    }
+  },
+  "trials": 30
+}
