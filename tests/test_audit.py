@@ -296,6 +296,6 @@ def test_every_config_loads_and_names_a_supported_model():
 
 
 def test_notebooks_listed_in_readme_exist():
-    line = next(x for x in (REPO / "README.md").read_text(encoding="utf-8").splitlines() if x.startswith("notebooks/"))
-    have = {p.name[:2] for p in (REPO / "notebooks").glob("*.ipynb")}
-    assert set(re.findall(r"\b(\d\d)\b", line)) <= have
+    listed = set(re.findall(r"notebooks/([\w-]+\.ipynb)", (REPO / "README.md").read_text(encoding="utf-8")))
+    have = {p.name for p in (REPO / "notebooks").glob("*.ipynb")}
+    assert listed and listed <= have
