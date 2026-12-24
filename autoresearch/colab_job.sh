@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.." || exit 1
 A=/content/ar; O=$A/out; mkdir -p $O; export AR_ROOT=$A AR_CACHE=$A/cache PYTHONUNBUFFERED=1 PYTHONIOENCODING=utf-8 PYTHONPATH=src
 stamp() { echo "$(date +%H:%M:%S) $1" | tee -a $O/status.txt; }
 stamp START
-pip install -q catboost > $O/pip.txt 2>&1
+pip install -q catboost optuna > $O/pip.txt 2>&1
 if [ ! -f $A/search/processed/train_features.parquet ]; then
   python -W ignore autoresearch/colab_prep.py $A/full > $O/prep.txt 2>&1 || { stamp PREP_FAILED; exit 1; }
   python autoresearch/make_roots.py $A/full $A search > $O/roots.txt 2>&1 || { stamp ROOTS_FAILED; exit 1; }
