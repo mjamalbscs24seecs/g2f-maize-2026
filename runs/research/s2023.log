@@ -1,0 +1,6 @@
+geno_gv: ridge alpha 1000 on 4938 hybrids (fit years 2014-2022, 5 OOF folds) | coverage fit 99%, predicted 99%
+19:12:08 2023 ridge [42]: 0.4215
+  inner r by penalty ratio: {1: 0.1769, 3: 0.1831, 10: 0.1864, 30: 0.187, inf: 0.1837} -> chosen 30
+19:13:29 2023 ridge x SPEI [42]: 0.4255
+  inner r by penalty ratio: {1: 0.1733, 3: 0.1766, 10: 0.1791, 30: 0.1808, inf: 0.1837} -> chosen inf
+19:14:36 2023 ridge x shuffled SPEI [42]: 0.4215

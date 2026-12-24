@@ -1,0 +1,21 @@
+18 fits, 0 already done | full features, 117903 rows, 2 threads
+geno_gv: ridge alpha 3000 on 4941 hybrids (fit years 2014-2023, 5 OOF folds) | coverage fit 99%, predicted 97%
+[18:29:54] 1/18 absolute_pc50 2024 seed 42: r 0.2824 (171s)
+[18:32:45] 2/18 absolute_pc50 2024 seed 7: r 0.2716 (171s)
+[18:35:36] 3/18 absolute_pc50 2024 seed 2026: r 0.2828 (171s)
+[18:38:19] 4/18 centred_pc50 2024 seed 42: r 0.2821 (163s)
+[18:41:05] 5/18 centred_pc50 2024 seed 7: r 0.2770 (166s)
+[18:43:48] 6/18 centred_pc50 2024 seed 2026: r 0.2877 (163s)
+[18:46:08] 7/18 centred_pc20 2024 seed 42: r 0.2530 (140s)
+[18:48:29] 8/18 centred_pc20 2024 seed 7: r 0.2495 (141s)
+[18:50:48] 9/18 centred_pc20 2024 seed 2026: r 0.2516 (139s)
+[18:52:37] 10/18 centred_pc10 2024 seed 42: r 0.3092 (109s)
+[18:54:36] 11/18 centred_pc10 2024 seed 7: r 0.2990 (119s)
+[18:56:35] 12/18 centred_pc10 2024 seed 2026: r 0.2990 (119s)
+[18:58:32] 13/18 centred_pc0 2024 seed 42: r 0.2658 (117s)
+[19:00:33] 14/18 centred_pc0 2024 seed 7: r 0.2627 (121s)
+[19:02:21] 15/18 centred_pc0 2024 seed 2026: r 0.2703 (108s)
+[19:04:05] 16/18 centred_pc50_parents 2024 seed 42: r 0.2754 (104s)
+[19:05:43] 17/18 centred_pc50_parents 2024 seed 7: r 0.2876 (98s)
+[19:07:18] 18/18 centred_pc50_parents 2024 seed 2026: r 0.2657 (94s)
+run finished

@@ -1,0 +1,21 @@
+18 fits, 0 already done | full features, 117903 rows, 2 threads
+geno_gv: ridge alpha 1000 on 4938 hybrids (fit years 2014-2022, 5 OOF folds) | coverage fit 99%, predicted 100%
+[18:29:28] 1/18 absolute_pc50 2023 seed 42: r 0.4506 (157s)
+[18:32:04] 2/18 absolute_pc50 2023 seed 7: r 0.4502 (155s)
+[18:34:39] 3/18 absolute_pc50 2023 seed 2026: r 0.4493 (155s)
+[18:37:07] 4/18 centred_pc50 2023 seed 42: r 0.4506 (148s)
+[18:39:38] 5/18 centred_pc50 2023 seed 7: r 0.4483 (151s)
+[18:42:06] 6/18 centred_pc50 2023 seed 2026: r 0.4525 (149s)
+[18:44:15] 7/18 centred_pc20 2023 seed 42: r 0.4428 (128s)
+[18:46:22] 8/18 centred_pc20 2023 seed 7: r 0.4442 (128s)
+[18:48:30] 9/18 centred_pc20 2023 seed 2026: r 0.4470 (128s)
+[18:50:28] 10/18 centred_pc10 2023 seed 42: r 0.4409 (118s)
+[18:52:14] 11/18 centred_pc10 2023 seed 7: r 0.4389 (106s)
+[18:54:01] 12/18 centred_pc10 2023 seed 2026: r 0.4422 (107s)
+[18:55:49] 13/18 centred_pc0 2023 seed 42: r 0.3889 (108s)
+[18:57:38] 14/18 centred_pc0 2023 seed 7: r 0.3877 (109s)
+[18:59:26] 15/18 centred_pc0 2023 seed 2026: r 0.3906 (108s)
+[19:01:40] 16/18 centred_pc50_parents 2023 seed 42: r 0.4484 (134s)
+[19:03:31] 17/18 centred_pc50_parents 2023 seed 7: r 0.4506 (110s)
+[19:05:04] 18/18 centred_pc50_parents 2023 seed 2026: r 0.4479 (93s)
+run finished

@@ -1,0 +1,24 @@
+geno_gv: ridge alpha 1000 on 3069 hybrids (fit years 2014-2018, 5 OOF folds) | coverage fit 99%, predicted 97%
+18:42:30 2019 ridge [42]: 0.1925
+  inner r by penalty ratio: {1: 0.2827, 3: 0.2874, 10: 0.2914, 30: 0.2943, inf: 0.2984} -> chosen inf
+18:43:41 2019 ridge x SPEI [42]: 0.1924
+  inner r by penalty ratio: {1: 0.2912, 3: 0.2959, 10: 0.2989, 30: 0.3, inf: 0.2984} -> chosen 30
+18:44:37 2019 ridge x shuffled SPEI [42]: 0.1942
+18:45:48 2019 absolute [42]: 0.2358
+18:46:57 2019 absolute + SPEI [42]: 0.2281
+18:48:03 2019 centred [42]: 0.2348
+18:49:10 2019 centred + SPEI [42]: 0.2326
+18:50:17 2019 centred + shuffled SPEI [42]: 0.2405
+18:51:24 2019 centred + SPEI + drought response [42]: 0.2338
+18:52:31 2019 absolute [1]: 0.2314
+18:53:40 2019 absolute + SPEI [1]: 0.2355
+18:54:46 2019 centred [1]: 0.2423
+18:55:54 2019 centred + SPEI [1]: 0.2326
+18:57:02 2019 centred + shuffled SPEI [1]: 0.2376
+18:58:09 2019 centred + SPEI + drought response [1]: 0.2298
+18:59:17 2019 absolute [2]: 0.2327
+19:00:26 2019 absolute + SPEI [2]: 0.2321
+19:01:32 2019 centred [2]: 0.2407
+19:02:41 2019 centred + SPEI [2]: 0.2305
+19:03:50 2019 centred + shuffled SPEI [2]: 0.2400
+19:04:58 2019 centred + SPEI + drought response [2]: 0.2374

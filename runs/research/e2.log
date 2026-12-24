@@ -1,0 +1,24 @@
+geno_gv: ridge alpha 1000 on 4433 hybrids (fit years 2014-2021, 5 OOF folds) | coverage fit 99%, predicted 100%
+seed 2: 2022 r 0.3306 (109s)
+{'feature': 'geno_gv', 'seed': 2, 'r2022': 0.33061724010909443, 'partner': 'geno_pc_04', 'partner_r': 0.3656061157213793, 'off_data': 0.020008550662676358, 'gap': np.float64(0.04595206682359466), 'ale_range': np.float64(0.6689476637701005), 'swaps': nan} (120s)
+{'feature': 'geno_pc_01', 'seed': 2, 'r2022': 0.33061724010909443, 'partner': 'geno_gv', 'partner_r': 0.35531763525850196, 'off_data': 0.030002137665669094, 'gap': np.float64(0.08686548253081404), 'ale_range': np.float64(0.21329871218111035), 'swaps': nan} (131s)
+/usr/local/lib/python3.13/dist-packages/numpy/lib/_function_base_impl.py:3023: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/usr/local/lib/python3.13/dist-packages/numpy/lib/_function_base_impl.py:3024: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+{'feature': 'wx60_89_hot_days', 'seed': 2, 'r2022': 0.33061724010909443, 'partner': 'wx60_89_tmax', 'partner_r': 0.931366779149278, 'off_data': 0.6997414350355526, 'gap': np.float64(0.37902759239188666), 'ale_range': np.float64(0.011110382631352647), 'swaps': 0.003228659885006634} (140s)
+/usr/local/lib/python3.13/dist-packages/numpy/lib/_function_base_impl.py:3023: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/usr/local/lib/python3.13/dist-packages/numpy/lib/_function_base_impl.py:3024: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+{'feature': 'wx60_89_tmax', 'seed': 2, 'r2022': 0.33061724010909443, 'partner': 'wx60_89_tmean', 'partner_r': 0.9500348258779225, 'off_data': 0.6296218487394958, 'gap': np.float64(0.6142698911184112), 'ale_range': np.float64(0.032426077347578644), 'swaps': 0.012007961079168511} (151s)
+/usr/local/lib/python3.13/dist-packages/numpy/lib/_function_base_impl.py:3023: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/usr/local/lib/python3.13/dist-packages/numpy/lib/_function_base_impl.py:3024: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+{'feature': 'wx60_89_rain', 'seed': 2, 'r2022': 0.33061724010909443, 'partner': 'wx90_119_soilwet_root', 'partner_r': 0.5367070112208844, 'off_data': 0.1775943396226415, 'gap': np.float64(0.48091475212900797), 'ale_range': np.float64(0.11324696051588812), 'swaps': 0.022047766475011055} (163s)
+/usr/local/lib/python3.13/dist-packages/numpy/lib/_function_base_impl.py:3023: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/usr/local/lib/python3.13/dist-packages/numpy/lib/_function_base_impl.py:3024: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+{'feature': 'plant_doy', 'seed': 2, 'r2022': 0.33061724010909443, 'partner': 'wx90_119_tmin', 'partner_r': 0.7906039200356431, 'off_data': 0.32415966386554623, 'gap': np.float64(0.38212759911842104), 'ale_range': np.float64(0.049982786167667964), 'swaps': 0.008513931888544891} (174s)

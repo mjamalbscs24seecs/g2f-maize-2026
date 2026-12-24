@@ -24,7 +24,8 @@ git push -u origin <branch>                   # then open a PR on GitHub
 - PR description: what changed; run folder + within-environment r 2023/2024 for model changes; anything others must rerun.
 - One approval to merge. SAIF reviews shared files; A↔B and C↔D review each other. Use *Squash and merge*, delete the branch.
 - Shared files (`configs/base.yaml`, `paths.py`, `splits.py`, `evaluate.py`, `config.py`) need SAIF's approval and a team-chat message.
-- Never commit data, models, tokens, notebook outputs or files over 5 MB.
+- Never commit data, models, tokens, notebook outputs or files over 5 MB. Exception: the saved validation runs in `runs/`.
+  2026 predictions and unpublished results stay out (see `.gitignore`).
 - Commit messages: `<lane>: <what>`, e.g. `feat: add heat-day features for flowering window`.
 
 ## Naming

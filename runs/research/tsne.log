@@ -1,0 +1,6 @@
+PCA, first two                   trustworthiness 0.911 | neighbours sharing a parent 0.711
+t-SNE perplexity 30, seed 0      trustworthiness 0.996 | neighbours sharing a parent 0.980
+t-SNE perplexity 30, seed 1      trustworthiness 0.996 | neighbours sharing a parent 0.979
+t-SNE perplexity 10, seed 0      trustworthiness 0.996 | neighbours sharing a parent 0.977
+t-SNE perplexity 100, seed 0     trustworthiness 0.995 | neighbours sharing a parent 0.979
+all 50 PCs (upper reference)     trustworthiness 1.000 | neighbours sharing a parent 0.983

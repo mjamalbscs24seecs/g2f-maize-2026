@@ -1,0 +1,39 @@
+{
+  "settings": {
+    "features": "genetics",
+    "seeds": [
+      42,
+      7,
+      2026
+    ],
+    "recipe": {
+      "model": "xgb",
+      "target_mode": "env_centered",
+      "params": {
+        "n_estimators": 1100,
+        "learning_rate": 0.013528700396915568,
+        "max_depth": 5,
+        "min_child_weight": 18.947537968784868,
+        "subsample": 0.7204384603478112,
+        "colsample_bytree": 0.5440958358495404,
+        "reg_lambda": 6.002417377011433,
+        "gamma": 4.1961002091009
+      },
+      "genetic_score": {
+        "enabled": true,
+        "alphas": [
+          1,
+          10,
+          100,
+          300,
+          1000,
+          3000,
+          10000,
+          30000
+        ],
+        "oof_folds": 5
+      }
+    }
+  },
+  "trials": 30
+}
